@@ -204,6 +204,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <!-- LibreHardwareMonitorLib 0.9.6 runtime dependencies (net472); not all are picked up by reference resolution -->
+    <CopyFileToFolders Include="*.dll" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="..\include\OpenHardwareMonitor\OpenHardwareMonitorApi.h" />
     <ClInclude Include="..\include\OpenHardwareMonitor\OpenHardwareMonitorGlobal.h" />
     <ClInclude Include="OpenHardwareMonitorImp.h" />
