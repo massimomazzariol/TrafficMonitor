@@ -8,23 +8,24 @@ Last review: December 2026, 36 open PRs.
 
 | PR | Author | What it fixes |
 |---|---|---|
-| [#2417](https://github.com/zhongyang219/TrafficMonitor/pull/2417) | zh0122 | Heap corruption crash when the number of network adapters changes, and the connection list being read and rebuilt by two threads at once |
-| [#2425](https://github.com/zhongyang219/TrafficMonitor/pull/2425) | zh0122 | The incremental history save could drop yesterday's traffic record |
-| [#2448](https://github.com/zhongyang219/TrafficMonitor/pull/2448) | codeafridi | Totals above 1000 MB were cut off in the taskbar |
-| [#2412](https://github.com/zhongyang219/TrafficMonitor/pull/2412) | Will | Up/down labels did not follow "swap upload and download" |
-| [#2390](https://github.com/zhongyang219/TrafficMonitor/pull/2390) | anupamme | Unbounded string copy in the crash handler |
-| [#2414](https://github.com/zhongyang219/TrafficMonitor/pull/2414) | anupamme | memcpy into the draw hook without checking that the page is writable. Its null check sits after the pointer is used, so only the writable check does something |
-| [#2401](https://github.com/zhongyang219/TrafficMonitor/pull/2401) | BombaxCeiba | Crash in the Direct2D text hook when a plugin draws into an empty rectangle |
-| [#2294](https://github.com/zhongyang219/TrafficMonitor/pull/2294) | ycfeng | New: system uptime in the main window and taskbar tooltips (the fork added the text to all 18 languages) |
-| [#2460](https://github.com/zhongyang219/TrafficMonitor/pull/2460) | CandyTek | New: "committed memory" as a memory display mode (the fork added the text to all 18 languages) |
-| [#2395](https://github.com/zhongyang219/TrafficMonitor/pull/2395) | kino516 | On battery, GPU sensors are paused so a laptop's dedicated GPU can power down. GPU usage still comes from Windows counters. Its GitHub Actions workflow was left out |
+| [#2417](https://github.com/zhongyang219/TrafficMonitor/pull/2417) | [zh0122](https://github.com/zh0122) | Heap corruption crash when the number of network adapters changes, and the connection list being read and rebuilt by two threads at once |
+| [#2425](https://github.com/zhongyang219/TrafficMonitor/pull/2425) | [zh0122](https://github.com/zh0122) | The incremental history save could drop yesterday's traffic record |
+| [#2448](https://github.com/zhongyang219/TrafficMonitor/pull/2448) | [codeafridi](https://github.com/codeafridi) | Totals above 1000 MB were cut off in the taskbar |
+| [#2412](https://github.com/zhongyang219/TrafficMonitor/pull/2412) | [yongxin-ms](https://github.com/yongxin-ms) | Up/down labels did not follow "swap upload and download" |
+| [#2390](https://github.com/zhongyang219/TrafficMonitor/pull/2390) | [anupamme](https://github.com/anupamme) | Unbounded string copy in the crash handler |
+| [#2414](https://github.com/zhongyang219/TrafficMonitor/pull/2414) | [anupamme](https://github.com/anupamme) | memcpy into the draw hook without checking that the page is writable. Its null check sits after the pointer is used, so only the writable check does something |
+| [#2401](https://github.com/zhongyang219/TrafficMonitor/pull/2401) | [BombaxCeiba](https://github.com/BombaxCeiba) | Crash in the Direct2D text hook when a plugin draws into an empty rectangle |
+| [#2294](https://github.com/zhongyang219/TrafficMonitor/pull/2294) | [ycfeng](https://github.com/ycfeng) | New: system uptime in the main window and taskbar tooltips (the fork added the text to all 18 languages) |
+| [#2460](https://github.com/zhongyang219/TrafficMonitor/pull/2460) | [CandyTek](https://github.com/CandyTek) | New: "committed memory" as a memory display mode (the fork added the text to all 18 languages) |
+| [#2395](https://github.com/zhongyang219/TrafficMonitor/pull/2395) | [kino516](https://github.com/kino516) | On battery, GPU sensors are paused so a laptop's dedicated GPU can power down. GPU usage still comes from Windows counters. Its GitHub Actions workflow was left out |
+| [#2462](https://github.com/zhongyang219/TrafficMonitor/pull/2462) | [LDQONJ](https://github.com/LDQONJ) | The taskbar window goes back to the right place after a monitor switch, a resolution change or a display scaling change, on Windows 10 and 11 (before: it stayed where it was until you pressed OK in the options) |
 
 ## Taken with changes
 
 | PR | Author | What the fork took | What the fork left out, and why |
 |---|---|---|---|
-| [#2441](https://github.com/zhongyang219/TrafficMonitor/pull/2441) | Debojyoty Datta | Network monitoring recovery after sleep and hibernate, no speed spike after resume | Added the connection lock from #2417 around its new adapter check (the PR reads the list without it). Left out its GitHub Actions workflow change |
-| [#2444](https://github.com/zhongyang219/TrafficMonitor/pull/2444) | RiddMa | The idea: when sensor reading fails, log it once instead of opening a message box every second | The full PR rewrites the sensor code this fork already changed (GPU selection, RAM temperature, skipped fake sensors). Its "no clock sensor" check already exists here. Not taken: the 10 second retry with a full sensor reset, and its faster string conversion |
+| [#2441](https://github.com/zhongyang219/TrafficMonitor/pull/2441) | [DattattaD](https://github.com/DattattaD) | Network monitoring recovery after sleep and hibernate, no speed spike after resume | Added the connection lock from #2417 around its new adapter check (the PR reads the list without it). Left out its GitHub Actions workflow change |
+| [#2444](https://github.com/zhongyang219/TrafficMonitor/pull/2444) | [RiddMa](https://github.com/RiddMa) | The idea: when sensor reading fails, log it once instead of opening a message box every second | The full PR rewrites the sensor code this fork already changed (GPU selection, RAM temperature, skipped fake sensors). Its "no clock sensor" check already exists here. Not taken: the 10 second retry with a full sensor reset, and its faster string conversion |
 
 ## Not taken
 
@@ -37,9 +38,13 @@ Last review: December 2026, 36 open PRs.
 | #2125, #1326, #1212 | Old skin, old feature and CMake build: out of date with the current code |
 | [#2450](https://github.com/zhongyang219/TrafficMonitor/pull/2450) | Changes the plugin interface to serve one specific plugin |
 | [#2451](https://github.com/zhongyang219/TrafficMonitor/pull/2451) | ARM64 build, +883 lines: no ARM64 PC to test it on |
+| [#2437](https://github.com/zhongyang219/TrafficMonitor/pull/2437) | Same problem as #2462 (position after a monitor or resolution change), Windows 11 only. #2462 also covers scaling changes and Windows 10 |
+| [#2436](https://github.com/zhongyang219/TrafficMonitor/pull/2436), [#2421](https://github.com/zhongyang219/TrafficMonitor/pull/2421), [#2408](https://github.com/zhongyang219/TrafficMonitor/pull/2408) | Taskbar on the left or right side of the screen: Windows 11 only allows it with third-party tools, they conflict with #2462, and it cannot be tested here |
+| [#2387](https://github.com/zhongyang219/TrafficMonitor/pull/2387) | Reserve taskbar space next to the tray: +1,921 lines in 22 files, too large for what it does |
+| [#2454](https://github.com/zhongyang219/TrafficMonitor/pull/2454) | Same idea as #2387, still a draft |
 
 ## On hold
 
-- **Windows 11 taskbar position:** six PRs fix the same problem in different ways (#2462, #2445, #2437, #2436, #2421, #2408). Only one can go in.
-- **Taskbar window on Windows 11:** show it on every monitor (#2400, #2442), reserve space next to the tray (#2454, #2387). Same area of code as the position PRs, so they wait for that choice.
-- **Larger features:** network latency (ping) monitoring (#2431), configurable decimal places (#2342).
+- **Multiple monitors:** better monitor picker for the taskbar window (#2445), taskbar window on every monitor (#2400, #2442). Useful only with more than one monitor.
+- **Decimal places** for network speed (#2342): it also turns KB values from 1 to 2 decimals by default and does not widen the taskbar window, so long values get cut off. Needs rework first.
+- **Network latency (ping)** (#2431): by default it pings a Chinese DNS server (223.5.5.5) every 15 seconds. It would need to be off by default with a neutral target.

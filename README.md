@@ -6,7 +6,7 @@
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows">
   <a href="#how-to-install"><img alt="Driver: PawnIO" src="https://img.shields.io/badge/driver-PawnIO%20(signed)-success?style=for-the-badge&logo=windowsterminal&logoColor=white"></a>
   <img alt="WinRing0 removed" src="https://img.shields.io/badge/WinRing0-removed-critical?style=for-the-badge&logo=windowsdefender&logoColor=white">
-  <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PRs-12%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
+  <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PRs-13%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
   <a href="./LICENSE"><img alt="License: Anti 996" src="https://img.shields.io/badge/license-Anti%20996-blue?style=for-the-badge"></a>
   <img alt="Last commit" src="https://img.shields.io/github/last-commit/massimomazzariol/TrafficMonitor?style=for-the-badge&color=orange">
 </p>
@@ -87,7 +87,39 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP, with Cloudflare as fallback where ipify is unreachable | Fork only |
 
-This fork also merges bug fixes from upstream pull requests that were never merged there (crashes, sleep/resume, lost history). The full list, with what was taken and what not, is in [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
+## Contributors
+
+This fork also ships fixes and features that people sent to upstream as pull requests and that were never merged there. Thank you all:
+
+<p>
+  <a href="https://github.com/zh0122" title="zh0122"><img src="https://github.com/zh0122.png?size=96" width="56" height="56" alt="zh0122"></a>
+  <a href="https://github.com/LDQONJ" title="LDQONJ"><img src="https://github.com/LDQONJ.png?size=96" width="56" height="56" alt="LDQONJ"></a>
+  <a href="https://github.com/DattattaD" title="DattattaD"><img src="https://github.com/DattattaD.png?size=96" width="56" height="56" alt="DattattaD"></a>
+  <a href="https://github.com/kino516" title="kino516"><img src="https://github.com/kino516.png?size=96" width="56" height="56" alt="kino516"></a>
+  <a href="https://github.com/RiddMa" title="RiddMa"><img src="https://github.com/RiddMa.png?size=96" width="56" height="56" alt="RiddMa"></a>
+  <a href="https://github.com/BombaxCeiba" title="BombaxCeiba"><img src="https://github.com/BombaxCeiba.png?size=96" width="56" height="56" alt="BombaxCeiba"></a>
+  <a href="https://github.com/anupamme" title="anupamme"><img src="https://github.com/anupamme.png?size=96" width="56" height="56" alt="anupamme"></a>
+  <a href="https://github.com/ycfeng" title="ycfeng"><img src="https://github.com/ycfeng.png?size=96" width="56" height="56" alt="ycfeng"></a>
+  <a href="https://github.com/CandyTek" title="CandyTek"><img src="https://github.com/CandyTek.png?size=96" width="56" height="56" alt="CandyTek"></a>
+  <a href="https://github.com/codeafridi" title="codeafridi"><img src="https://github.com/codeafridi.png?size=96" width="56" height="56" alt="codeafridi"></a>
+  <a href="https://github.com/yongxin-ms" title="yongxin-ms"><img src="https://github.com/yongxin-ms.png?size=96" width="56" height="56" alt="yongxin-ms"></a>
+</p>
+
+| Contributor | What they fixed or added |
+|---|---|
+| [zh0122](https://github.com/zh0122) | Crash when network adapters change ([#2417](https://github.com/zhongyang219/TrafficMonitor/pull/2417)), lost traffic history record ([#2425](https://github.com/zhongyang219/TrafficMonitor/pull/2425)) |
+| [LDQONJ](https://github.com/LDQONJ) | Taskbar window back in place after a monitor, resolution or scaling change ([#2462](https://github.com/zhongyang219/TrafficMonitor/pull/2462)) |
+| [DattattaD](https://github.com/DattattaD) | Network monitoring after sleep and hibernate ([#2441](https://github.com/zhongyang219/TrafficMonitor/pull/2441)) |
+| [kino516](https://github.com/kino516) | Laptop dedicated GPU can power down on battery ([#2395](https://github.com/zhongyang219/TrafficMonitor/pull/2395)) |
+| [RiddMa](https://github.com/RiddMa) | No more error popups every second when a sensor fails ([#2444](https://github.com/zhongyang219/TrafficMonitor/pull/2444)) |
+| [BombaxCeiba](https://github.com/BombaxCeiba) | Direct2D drawing crash ([#2401](https://github.com/zhongyang219/TrafficMonitor/pull/2401)) |
+| [anupamme](https://github.com/anupamme) | Two memory-safety fixes ([#2390](https://github.com/zhongyang219/TrafficMonitor/pull/2390), [#2414](https://github.com/zhongyang219/TrafficMonitor/pull/2414)) |
+| [ycfeng](https://github.com/ycfeng) | System uptime in the tooltips ([#2294](https://github.com/zhongyang219/TrafficMonitor/pull/2294)) |
+| [CandyTek](https://github.com/CandyTek) | Committed memory display ([#2460](https://github.com/zhongyang219/TrafficMonitor/pull/2460)) |
+| [codeafridi](https://github.com/codeafridi) | Totals above 1000 MB fit in the taskbar ([#2448](https://github.com/zhongyang219/TrafficMonitor/pull/2448)) |
+| [yongxin-ms](https://github.com/yongxin-ms) | Up/down labels follow "swap upload and download" ([#2412](https://github.com/zhongyang219/TrafficMonitor/pull/2412)) |
+
+Which pull requests went in, which did not, and why: [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
 
 ## Privacy
 
