@@ -60,6 +60,7 @@ void CGeneralSettingsDlg::SetControlMouseWheelEnable(bool enable)
     m_mbd_temp_tip_edit.SetMouseWheelEnable(enable);
     m_hard_disk_combo.SetMouseWheelEnable(enable);
     m_select_cpu_combo.SetMouseWheelEnable(enable);
+    m_select_gpu_combo.SetMouseWheelEnable(enable);
 }
 
 void CGeneralSettingsDlg::OnSettingsApplied()

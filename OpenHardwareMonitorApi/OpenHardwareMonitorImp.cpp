@@ -137,7 +137,7 @@ namespace OpenHardwareMonitorApi
         m_all_cpu_clock.clear();
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
-            if (hardware->Sensors[i]->SensorType == SensorType::Clock)
+            if (hardware->Sensors[i]->SensorType == SensorType::Clock && hardware->Sensors[i]->Value.HasValue)
             {
                 String^ name = hardware->Sensors[i]->Name;
                 if (name != L"Bus Speed")
@@ -192,7 +192,7 @@ namespace OpenHardwareMonitorApi
             //找到温度传感器
             //NVMe drives expose "Warning/Critical Temperature" thresholds as Temperature sensors: keep them out of the average
             String^ sensor_name = hardware->Sensors[i]->Name;
-            if (hardware->Sensors[i]->SensorType == SensorType::Temperature
+            if (hardware->Sensors[i]->SensorType == SensorType::Temperature && hardware->Sensors[i]->Value.HasValue
                 && !sensor_name->Contains(L"Warning") && !sensor_name->Contains(L"Critical") && !sensor_name->Contains(L"Limit"))
             {
                 float cur_temperture = Convert::ToDouble(hardware->Sensors[i]->Value);
@@ -231,7 +231,7 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             //找到温度传感器
-            if (hardware->Sensors[i]->SensorType == SensorType::Temperature)
+            if (hardware->Sensors[i]->SensorType == SensorType::Temperature && hardware->Sensors[i]->Value.HasValue)
             {
                 String^ name = hardware->Sensors[i]->Name;
                 //Intel exposes "Distance to TjMax" as Temperature sensors: not real temperatures, they drag the average down

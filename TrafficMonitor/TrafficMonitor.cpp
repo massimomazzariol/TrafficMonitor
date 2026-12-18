@@ -578,7 +578,7 @@ void CTrafficMonitorApp::CheckUpdate(bool message)
         }
         return;
     }
-    if (version > VERSION)      //如果服务器上的版本大于本地版本
+    if (PluginVersion(std::wstring(VERSION)) < PluginVersion(version))      //numeric compare: 1.86.10 > 1.86.9
     {
         CString info;
         //根据语言设置选择对应语言版本的更新内容
