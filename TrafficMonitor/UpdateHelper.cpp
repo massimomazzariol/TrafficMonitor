@@ -110,7 +110,7 @@ void CUpdateHelper::ParseUpdateInfo(wstring version_info)
             return false;
         // Enforce the fork's own GitHub releases
         const std::wstring prefix = L"github.com/massimomazzariol/TrafficMonitor/";
-        return url.compare(8, prefix.size(), prefix) == 0;
+        return url.compare(8, prefix.size(), prefix) == 0 && url.find(L"..") == std::wstring::npos;
     };
 
     if (!IsValidDownloadUrl(m_link) || !IsValidDownloadUrl(m_link64) || !IsValidDownloadUrl(m_link_arm64ec))

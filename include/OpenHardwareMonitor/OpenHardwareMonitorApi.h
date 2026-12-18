@@ -14,9 +14,6 @@ namespace OpenHardwareMonitorApi
         virtual float GpuTemperature() = 0;     //返回获取到的GPU温度
         virtual float HDDTemperature() = 0;     //返回获取到的硬盘温度
         virtual float MainboardTemperature() = 0;   //返回获取到的主板温度
-        virtual float MemoryTemperature() = 0;
-        virtual const std::map<std::wstring, float>& AllGpuTemperature() = 0;   //every GPU by name (GpuTemperature() is the automatic pick)
-        virtual const std::map<std::wstring, float>& AllGpuUsage() = 0;      //hottest DIMM temperature (SPD thermal sensor), -1 if not available
         virtual float GpuUsage() = 0;           //返回获取到的GPU利用率
         virtual float CpuFreq() = 0;            //返回获取到的CPU频率
         virtual float CpuUsage() = 0;           //返回获取的CPU利用率
@@ -28,6 +25,11 @@ namespace OpenHardwareMonitorApi
         virtual void SetGpuEnable(bool enable) = 0;
         virtual void SetHddEnable(bool enable) = 0;
         virtual void SetMainboardEnable(bool enable) = 0;
+
+        //Fork additions, kept last so the original vtable slots do not move
+        virtual float MemoryTemperature() = 0;      //hottest DIMM temperature (SPD thermal sensor), -1 if not available
+        virtual const std::map<std::wstring, float>& AllGpuTemperature() = 0;   //every GPU by name (GpuTemperature() is the automatic pick)
+        virtual const std::map<std::wstring, float>& AllGpuUsage() = 0;
     };
 
     OPENHARDWAREMONITOR_API std::shared_ptr<IOpenHardwareMonitor> CreateInstance();

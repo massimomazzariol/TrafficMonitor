@@ -356,29 +356,11 @@ namespace OpenHardwareMonitorApi
 
     void COpenHardwareMonitor::InsertValueToMap(std::map<std::wstring, float>& value_map, const std::wstring& key, float value)
     {
-        auto iter = value_map.find(key);
-        if (iter == value_map.end())
-        {
-            value_map[key] = value;
-        }
-        else
-        {
-            std::wstring key_exist = iter->first;
-            size_t index = key_exist.rfind(L'#');   //查找字符串是否含有#号
-            if (index != std::wstring::npos)
-            {
-                //取到#号后面的数字，将其加1
-                int num = _wtoi(key_exist.substr(index + 1).c_str());
-                num++;
-                key_exist = key_exist.substr(0, index + 1);
-                key_exist += std::to_wstring(num);
-            }
-            else //没有#号则在末尾添加" #1"
-            {
-                key_exist += L" #1";
-            }
-            value_map[key_exist] = value;
-        }
+        //identical names (e.g. two equal disks or GPUs) become "name", "name #1", "name #2", ...
+        std::wstring unique_key = key;
+        for (int num = 1; value_map.count(unique_key) != 0; num++)
+            unique_key = key + L" #" + std::to_wstring(num);
+        value_map[unique_key] = value;
     }
 
     void COpenHardwareMonitor::GetHardwareInfo()
