@@ -71,6 +71,11 @@ namespace OpenHardwareMonitorApi
         return m_main_board_temperature;
     }
 
+    float COpenHardwareMonitor::MemoryTemperature()
+    {
+        return m_memory_temperature;
+    }
+
     float COpenHardwareMonitor::GpuUsage()
     {
         if (m_gpu_nvidia_usage >= 0)
@@ -124,6 +129,8 @@ namespace OpenHardwareMonitorApi
     void COpenHardwareMonitor::SetMainboardEnable(bool enable)
     {
         MonitorGlobal::Instance()->computer->IsMotherboardEnabled = enable;
+        //RAM (DIMM SPD temperature) has no own switch in the settings: it follows the mainboard one
+        MonitorGlobal::Instance()->computer->IsMemoryEnabled = enable;
     }
 
     bool COpenHardwareMonitor::GetCPUFreq(IHardware^ hardware, float& freq) {
@@ -266,6 +273,18 @@ namespace OpenHardwareMonitorApi
         return true;
     }
 
+    void COpenHardwareMonitor::GetMaxTemperature(IHardware^ hardware, float& temperature)
+    {
+        for (int i = 0; i < hardware->Sensors->Length; i++)
+        {
+            ISensor^ sensor = hardware->Sensors[i];
+            if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue && sensor->Value.Value > temperature)
+                temperature = sensor->Value.Value;
+        }
+        for (int i = 0; i < hardware->SubHardware->Length; i++)
+            GetMaxTemperature(hardware->SubHardware[i], temperature);
+    }
+
     bool COpenHardwareMonitor::GetHddUsage(IHardware^ hardware, float& hdd_usage)
     {
         for (int i = 0; i < hardware->Sensors->Length; i++)
@@ -301,6 +320,7 @@ namespace OpenHardwareMonitorApi
         m_gpu_intel_temperature = -1;
         m_hdd_temperature = -1;
         m_main_board_temperature = -1;
+        m_memory_temperature = -1;
         m_gpu_nvidia_usage = -1;
         m_gpu_ati_usage = -1;
         m_gpu_intel_usage = -1;
@@ -393,6 +413,10 @@ namespace OpenHardwareMonitorApi
                 case HardwareType::Motherboard:
                     if (m_main_board_temperature < 0)
                         GetHardwareTemperature(computer->Hardware[i], m_main_board_temperature);
+                    break;
+                case HardwareType::Memory:
+                    //one Memory hardware per DIMM with a thermal sensor: keep the hottest
+                    GetMaxTemperature(computer->Hardware[i], m_memory_temperature);
                     break;
                 default:
                     break;

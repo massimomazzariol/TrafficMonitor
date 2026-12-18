@@ -94,7 +94,7 @@ bool CTaskbarItemOrderHelper::IsItemDisplayed(CommonDisplayItem item)
             displayed = false;
         if ((item == TDI_HDD_TEMP) && !theApp.m_general_data.IsHardwareEnable(HI_HDD))
             displayed = false;
-        if (item == TDI_MAIN_BOARD_TEMP && !theApp.m_general_data.IsHardwareEnable(HI_MBD))
+        if ((item == TDI_MAIN_BOARD_TEMP || item == TDI_MEMORY_TEMP) && !theApp.m_general_data.IsHardwareEnable(HI_MBD))
             displayed = false;
     }
 

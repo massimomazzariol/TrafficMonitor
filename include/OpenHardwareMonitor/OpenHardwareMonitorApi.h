@@ -14,6 +14,7 @@ namespace OpenHardwareMonitorApi
         virtual float GpuTemperature() = 0;     //返回获取到的GPU温度
         virtual float HDDTemperature() = 0;     //返回获取到的硬盘温度
         virtual float MainboardTemperature() = 0;   //返回获取到的主板温度
+        virtual float MemoryTemperature() = 0;      //hottest DIMM temperature (SPD thermal sensor), -1 if not available
         virtual float GpuUsage() = 0;           //返回获取到的GPU利用率
         virtual float CpuFreq() = 0;            //返回获取到的CPU频率
         virtual float CpuUsage() = 0;           //返回获取的CPU利用率

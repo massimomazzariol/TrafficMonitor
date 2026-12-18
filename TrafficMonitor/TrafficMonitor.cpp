@@ -181,6 +181,7 @@ void CTrafficMonitorApp::LoadConfig()
     m_taskbar_data.display_item.Remove(TDI_GPU_TEMP);
     m_taskbar_data.display_item.Remove(TDI_HDD_TEMP);
     m_taskbar_data.display_item.Remove(TDI_MAIN_BOARD_TEMP);
+    m_taskbar_data.display_item.Remove(TDI_MEMORY_TEMP);
 #endif
 
     //如果选项设置中关闭了某个硬件监控，则不显示对应的温度监控相关项目
@@ -195,7 +196,10 @@ void CTrafficMonitorApp::LoadConfig()
         m_taskbar_data.display_item.Remove(TDI_HDD_TEMP);
     }
     if (!m_general_data.IsHardwareEnable(HI_MBD))
+    {
         m_taskbar_data.display_item.Remove(TDI_MAIN_BOARD_TEMP);
+        m_taskbar_data.display_item.Remove(TDI_MEMORY_TEMP);
+    }
 
     //m_taskbar_data.swap_up_down = ini.GetBool(_T("task_bar"), _T("task_bar_swap_up_down"), false);
 

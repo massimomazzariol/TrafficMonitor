@@ -1490,6 +1490,7 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
         theApp.m_gpu_temperature = theApp.m_pMonitor->GpuTemperature();
         //theApp.m_hdd_temperature = theApp.m_pMonitor->HDDTemperature();
         theApp.m_main_board_temperature = theApp.m_pMonitor->MainboardTemperature();
+        theApp.m_memory_temperature = theApp.m_pMonitor->MemoryTemperature();
         if (!gpu_usage_acquired)
             theApp.m_gpu_usage = theApp.m_pMonitor->GpuUsage();
         if (!cpu_freq_acquired)

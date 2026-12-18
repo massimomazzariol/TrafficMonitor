@@ -41,7 +41,10 @@ void CGeneralSettingsDlg::CheckTaskbarDisplayItem()
         theApp.m_taskbar_data.display_item.Remove(TDI_HDD_TEMP);
     }
     if (!theApp.m_general_data.IsHardwareEnable(HI_MBD))
+    {
         theApp.m_taskbar_data.display_item.Remove(TDI_MAIN_BOARD_TEMP);
+        theApp.m_taskbar_data.display_item.Remove(TDI_MEMORY_TEMP);
+    }
 }
 
 void CGeneralSettingsDlg::SetControlMouseWheelEnable(bool enable)
