@@ -272,6 +272,8 @@
 #define IDC_HARDWARE_MONITOR_STATIC     1144
 #define IDC_SELECT_HDD_STATIC           1145
 #define IDC_SELECT_CPU_STATIC           1146
+#define IDC_SELECT_GPU_STATIC           1222
+#define IDC_SELECT_GPU_COMBO            1223
 #define IDC_APPLY_BUTTON                1147
 #define IDC_TASKBAR_WND_SNAP_CHECK      1148
 #define IDC_ITEM_SPACE_EDIT             1149
@@ -470,7 +472,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        349
 #define _APS_NEXT_COMMAND_VALUE         33666
-#define _APS_NEXT_CONTROL_VALUE         1221
+#define _APS_NEXT_CONTROL_VALUE         1224
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

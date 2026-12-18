@@ -71,6 +71,16 @@ namespace OpenHardwareMonitorApi
         return m_memory_temperature;
     }
 
+    const std::map<std::wstring, float>& COpenHardwareMonitor::AllGpuTemperature()
+    {
+        return m_all_gpu_temperature;
+    }
+
+    const std::map<std::wstring, float>& COpenHardwareMonitor::AllGpuUsage()
+    {
+        return m_all_gpu_usage;
+    }
+
     float COpenHardwareMonitor::GpuUsage()
     {
         return m_gpu_usage;
@@ -333,6 +343,8 @@ namespace OpenHardwareMonitorApi
         m_gpu_usage = -1;
         m_all_hdd_temperature.clear();
         m_all_hdd_usage.clear();
+        m_all_gpu_temperature.clear();
+        m_all_gpu_usage.clear();
         m_cpu_freq = -1;
         m_cpu_usage = -1;
     }
@@ -388,12 +400,19 @@ namespace OpenHardwareMonitorApi
                 case HardwareType::GpuNvidia: case HardwareType::GpuAmd: case HardwareType::GpuIntel:
                 {
                     //with several GPUs (e.g. iGPU + dGPU) report the one with the most dedicated memory
+                    float gpu_temperature = -1;
+                    float gpu_usage = -1;
+                    GetHardwareTemperature(computer->Hardware[i], gpu_temperature);
+                    GetGpuUsage(computer->Hardware[i], gpu_usage);
+                    std::wstring gpu_name = ClrStringToStdWstring(computer->Hardware[i]->Name);
+                    InsertValueToMap(m_all_gpu_temperature, gpu_name, gpu_temperature);
+                    InsertValueToMap(m_all_gpu_usage, gpu_name, gpu_usage);
                     double score = GpuScore(computer->Hardware[i]);
                     if (score > m_gpu_score)
                     {
                         m_gpu_score = score;
-                        GetHardwareTemperature(computer->Hardware[i], m_gpu_temperature);
-                        GetGpuUsage(computer->Hardware[i], m_gpu_usage);
+                        m_gpu_temperature = gpu_temperature;
+                        m_gpu_usage = gpu_usage;
                     }
                 }
                     break;

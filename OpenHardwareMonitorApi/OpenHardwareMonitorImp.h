@@ -23,6 +23,8 @@ namespace OpenHardwareMonitorApi {
         virtual float HDDTemperature() override;
         virtual float MainboardTemperature() override;
         virtual float MemoryTemperature() override;
+        virtual const std::map<std::wstring, float>& AllGpuTemperature() override;
+        virtual const std::map<std::wstring, float>& AllGpuUsage() override;
         virtual float GpuUsage() override;
         virtual float CpuFreq() override;
         virtual float CpuUsage() override;
@@ -62,6 +64,8 @@ namespace OpenHardwareMonitorApi {
         std::map<std::wstring, float> m_all_cpu_temperature;
         std::map<std::wstring, float> m_all_cpu_clock;
         std::map<std::wstring, float> m_all_hdd_usage;
+        std::map<std::wstring, float> m_all_gpu_temperature;
+        std::map<std::wstring, float> m_all_gpu_usage;
     };
 
     //一个单实例类

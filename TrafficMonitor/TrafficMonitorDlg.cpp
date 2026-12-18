@@ -1493,6 +1493,16 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
         theApp.m_memory_temperature = theApp.m_pMonitor->MemoryTemperature();
         if (!gpu_usage_acquired)
             theApp.m_gpu_usage = theApp.m_pMonitor->GpuUsage();
+        //GPU chosen in the options (empty = automatic pick above)
+        if (!theApp.m_general_data.gpu_name.empty())
+        {
+            auto gpu_temp = theApp.m_pMonitor->AllGpuTemperature().find(theApp.m_general_data.gpu_name);
+            if (gpu_temp != theApp.m_pMonitor->AllGpuTemperature().end())
+                theApp.m_gpu_temperature = gpu_temp->second;
+            auto gpu_usage = theApp.m_pMonitor->AllGpuUsage().find(theApp.m_general_data.gpu_name);
+            if (!gpu_usage_acquired && gpu_usage != theApp.m_pMonitor->AllGpuUsage().end())
+                theApp.m_gpu_usage = gpu_usage->second;
+        }
         if (!cpu_freq_acquired)
             theApp.m_cpu_freq = theApp.m_pMonitor->CpuFreq();
         //获取CPU温度

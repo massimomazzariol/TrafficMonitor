@@ -389,6 +389,7 @@ struct GeneralSettingData
 
     std::wstring hard_disk_name;        //要监控的硬盘名称
     std::wstring cpu_core_name;         //要监控的CPU核心的名称
+    std::wstring gpu_name;              //GPU to monitor; empty = automatic (most dedicated memory)
 
     unsigned int hardware_monitor_item{};   //要监控哪些硬件
     bool IsHardwareEnable(HardwareItem item_type) const

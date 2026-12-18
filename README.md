@@ -12,7 +12,7 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 | **Correct CPU temperature on Intel.** The average no longer includes the "Distance to TjMax" sensors, which pulled it far below the real value. They no longer show up in the core list either | Open: [#1580](https://github.com/zhongyang219/TrafficMonitor/issues/1580), [#1823](https://github.com/zhongyang219/TrafficMonitor/issues/1823) |
 | **CPU frequency fixes.** Stale per-core values are cleared on every read, and the code no longer divides by zero when no clock sensor exists | — |
 | **New: RAM temperature.** Shows the hottest DIMM, read from the SPD thermal sensor on DDR4/DDR5 modules | Not available |
-| **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown (before: always the first one found, often the iGPU) | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
+| **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | — |
 
 ## Requirements

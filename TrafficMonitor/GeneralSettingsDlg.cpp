@@ -118,6 +118,8 @@ bool CGeneralSettingsDlg::InitializeControls()
         { CtrlTextInfo::C0, IDC_SELECT_HARD_DISK_COMBO },
         { CtrlTextInfo::L1, IDC_SELECT_CPU_STATIC },
         { CtrlTextInfo::C0, IDC_SELECT_CPU_COMBO },
+        { CtrlTextInfo::L1, IDC_SELECT_GPU_STATIC },
+        { CtrlTextInfo::C0, IDC_SELECT_GPU_COMBO },
     });
 
     RepositionTextBasedControls({
@@ -196,6 +198,7 @@ void CGeneralSettingsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_MBD_TEMP_TIP_EDIT, m_mbd_temp_tip_edit);
     DDX_Control(pDX, IDC_SELECT_HARD_DISK_COMBO, m_hard_disk_combo);
     DDX_Control(pDX, IDC_SELECT_CPU_COMBO, m_select_cpu_combo);
+    DDX_Control(pDX, IDC_SELECT_GPU_COMBO, m_select_gpu_combo);
     DDX_Control(pDX, IDC_PLUGIN_MANAGE_BUTTON, m_plugin_manager_btn);
     DDX_Control(pDX, IDC_SELECT_CONNECTIONS_BUTTON, m_select_connection_btn);
 }
@@ -245,6 +248,7 @@ BEGIN_MESSAGE_MAP(CGeneralSettingsDlg, CTabDlg)
     ON_BN_CLICKED(IDC_HDD_CHECK, &CGeneralSettingsDlg::OnBnClickedHddCheck)
     ON_BN_CLICKED(IDC_MBD_CHECK, &CGeneralSettingsDlg::OnBnClickedMbdCheck)
     ON_CBN_SELCHANGE(IDC_SELECT_CPU_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectCpuCombo)
+    ON_CBN_SELCHANGE(IDC_SELECT_GPU_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectGpuCombo)
     ON_BN_CLICKED(IDC_PLUGIN_MANAGE_BUTTON, &CGeneralSettingsDlg::OnBnClickedPluginManageButton)
     ON_BN_CLICKED(IDC_SHOW_NOTIFY_ICON_CHECK, &CGeneralSettingsDlg::OnBnClickedShowNotifyIconCheck)
     ON_BN_CLICKED(IDC_SELECT_CONNECTIONS_BUTTON, &CGeneralSettingsDlg::OnBnClickedSelectConnectionsButton)
@@ -425,6 +429,12 @@ BOOL CGeneralSettingsDlg::OnInitDialog()
         if (cur_index < 0)
             cur_index = 0;
         m_select_cpu_combo.SetCurSel(cur_index);
+        //GPU list: index 0 = automatic (stored as an empty name)
+        m_select_gpu_combo.AddString(CCommon::LoadText(IDS_AUTO));
+        for (const auto& gpu_item : theApp.m_pMonitor->AllGpuTemperature())
+            m_select_gpu_combo.AddString(gpu_item.first.c_str());
+        int gpu_index = m_data.gpu_name.empty() ? 0 : m_select_gpu_combo.FindStringExact(0, m_data.gpu_name.c_str());
+        m_select_gpu_combo.SetCurSel(gpu_index < 0 ? 0 : gpu_index);
     }
 #endif
 
@@ -444,6 +454,8 @@ BOOL CGeneralSettingsDlg::OnInitDialog()
     EnableDlgCtrl(IDC_MBD_CHECK, false);
     //EnableDlgCtrl(IDC_SELECT_HARD_DISK_COMBO, false);
     EnableDlgCtrl(IDC_SELECT_CPU_COMBO, false);
+    EnableDlgCtrl(IDC_SELECT_GPU_COMBO, false);
+    EnableDlgCtrl(IDC_SELECT_GPU_STATIC, false);
     EnableDlgCtrl(IDC_CPU_TEMP_STATIC, false);
     EnableDlgCtrl(IDC_GPU_TEMP_STATIC, false);
     EnableDlgCtrl(IDC_HDD_STATIC, false);
@@ -787,6 +799,16 @@ void CGeneralSettingsDlg::OnCbnSelchangeSelectCpuCombo()
     CString cpu_core_name;
     m_select_cpu_combo.GetWindowText(cpu_core_name);
     m_data.cpu_core_name = cpu_core_name.GetString();
+}
+
+
+void CGeneralSettingsDlg::OnCbnSelchangeSelectGpuCombo()
+{
+    int index = m_select_gpu_combo.GetCurSel();
+    CString gpu_name;
+    if (index > 0)
+        m_select_gpu_combo.GetLBText(index, gpu_name);
+    m_data.gpu_name = gpu_name.GetString();
 }
 
 
