@@ -13,6 +13,10 @@ namespace ForkConfig
     //Repository page (About dialog)
     constexpr wchar_t GITHUB_REPO_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY;
 
+    //Help menu: FAQ (English, kept in the fork) and the change log (the fork's release notes)
+    constexpr wchar_t FAQ_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"/blob/" FORK_GITHUB_BRANCH L"/Help_en-us.md";
+    constexpr wchar_t RELEASES_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"/releases";
+
     //Update manifest: the raw file first, the GitHub page as fallback
     constexpr wchar_t UPDATE_INFO_URL[] = L"https://raw.githubusercontent.com/" FORK_GITHUB_REPOSITORY L"/" FORK_GITHUB_BRANCH L"/version_utf8.info";
     constexpr wchar_t UPDATE_INFO_FALLBACK_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"/blob/" FORK_GITHUB_BRANCH L"/version_utf8.info";

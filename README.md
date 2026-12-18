@@ -4,7 +4,7 @@
   <a href="https://github.com/massimomazzariol/TrafficMonitor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/massimomazzariol/TrafficMonitor?style=for-the-badge&logo=github&label=release&color=2ea44f"></a>
   <a href="https://github.com/massimomazzariol/TrafficMonitor/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/massimomazzariol/TrafficMonitor/total?style=for-the-badge&logo=github&color=blue"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows">
-  <a href="#requirements"><img alt="Driver: PawnIO" src="https://img.shields.io/badge/driver-PawnIO%20(signed)-success?style=for-the-badge&logo=windowsterminal&logoColor=white"></a>
+  <a href="#how-to-install"><img alt="Driver: PawnIO" src="https://img.shields.io/badge/driver-PawnIO%20(signed)-success?style=for-the-badge&logo=windowsterminal&logoColor=white"></a>
   <img alt="WinRing0 removed" src="https://img.shields.io/badge/WinRing0-removed-critical?style=for-the-badge&logo=windowsdefender&logoColor=white">
   <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PRs-12%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
   <a href="./LICENSE"><img alt="License: Anti 996" src="https://img.shields.io/badge/license-Anti%20996-blue?style=for-the-badge"></a>
@@ -16,6 +16,47 @@
 A personal fork of [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor), the Windows taskbar monitor for network speed, CPU, RAM, GPU and temperatures.
 
 I use TrafficMonitor every day, and upstream has left a few problems open for months. This fork fixes them and adds what I was missing. Everything else works the same as the original. The original upstream documentation (features, skins, plugins) is in [README_en-us.md](./README_en-us.md).
+
+## How to install
+
+About 2 minutes.
+
+1. **Install PawnIO**, the signed driver that reads the hardware sensors. Open a terminal and run:
+   ```
+   winget install namazso.PawnIO
+   ```
+   Or use the installer from [pawnio.eu](https://pawnio.eu). Without PawnIO, network, CPU and RAM usage still work, but temperatures stay empty.
+2. **Download** `TrafficMonitor_V<version>_x64.msi` from the [latest release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest).
+3. **Run it.** The installer is not code-signed, so Windows may show "Windows protected your PC": click *More info* → *Run anyway*. If the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) is missing, setup says so and stops.
+4. **Start TrafficMonitor** from the Start menu and accept the administrator prompt (it needs it to read the sensors).
+5. **Turn on temperatures:** right-click the tray icon → *Options...* → *General Settings* → *Hardware Monitoring*: tick **CPU**, **GPU**, **Hard disk** and **Main board** (Main board also turns on RAM temperature).
+6. **Show them in the taskbar:** right-click the taskbar window → *Display Settings...* and tick the items you want, for example *CPU Temperature* or *RAM Temperature*.
+7. **Start with Windows** (optional): *Options...* → *General Settings* → tick *Auto run when Windows starts*.
+
+RAM temperature needs modules with a thermal sensor: almost every DDR5 module has one, only some DDR4 modules do.
+
+> **Coming soon:** `winget install massimomazzariol.TrafficMonitor` will install everything, PawnIO included, with one command. The package is under review.
+
+### Update and uninstall
+
+- **Update:** TrafficMonitor tells you when a new version is out and downloads the new MSI: run it. Settings and traffic history stay in `%APPDATA%\TrafficMonitor`.
+- **Uninstall:** Settings → Apps → TrafficMonitor.
+
+### Coming from the original TrafficMonitor
+
+1. Close the old TrafficMonitor and install this one as above.
+2. If the old one was a portable copy (settings next to its exe), copy `config.ini` and `history_traffic.dat` from its folder to `%APPDATA%\TrafficMonitor` before the first start. If its settings were already in `%APPDATA%\TrafficMonitor`, there is nothing to copy.
+3. If the old one started with Windows: *Options...* → *General Settings* → *Reset autorun*.
+
+### Portable zip
+
+Prefer the MSI. If you want the zip: extract `TrafficMonitor_V<version>_x64.zip` to **`C:\Program Files\TrafficMonitor`** and run `TrafficMonitor.exe`. To update, close TrafficMonitor and extract the new zip over the old folder.
+
+Keep it in `C:\Program Files` (or another folder only administrators can write to). TrafficMonitor runs as administrator, so in a folder your normal user can write to (Desktop, Downloads, `AppData`), any program running as you could replace the exe or drop a DLL into `plugins\` and get administrator rights at the next start.
+
+### System requirements
+
+Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download/dotnet-framework) (already part of Windows 10 1803+ and Windows 11), [Visual C++ 2015-2022 runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), [PawnIO](https://pawnio.eu) for temperatures.
 
 ## What this fork changes
 
@@ -31,26 +72,6 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 
 This fork also merges bug fixes from upstream pull requests that were never merged there (crashes, sleep/resume, lost history). The full list, with what was taken and what not, is in [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
 
-## Requirements
-
-- Windows 10/11 x64
-- [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download/dotnet-framework) (already part of Windows 10 1803+ and Windows 11)
-- **[PawnIO](https://pawnio.eu)**, needed for temperatures. Install it once with `winget install namazso.PawnIO` or with the installer from pawnio.eu. Without it, network, CPU and RAM usage still work, but temperatures stay empty.
-- Run TrafficMonitor as administrator to read the hardware sensors.
-
-## Install
-
-**Installer (recommended):** download `TrafficMonitor_V<version>_x64.msi` from [Releases](https://github.com/massimomazzariol/TrafficMonitor/releases/latest) and run it.
-
-- It installs to `C:\Program Files\TrafficMonitor` and adds a Start menu entry. Uninstall it from Settings → Apps.
-- Settings and traffic history are kept in `%APPDATA%\TrafficMonitor`, so they survive updates. To update, run the new MSI.
-- It needs the [Visual C++ 2015-2022 runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe); setup tells you if it is missing.
-- Windows may show "Windows protected your PC" because the installer is not code-signed: click *More info* → *Run anyway*.
-
-**Portable zip:** download `TrafficMonitor_V<version>_x64.zip`, extract it to **`C:\Program Files\TrafficMonitor`** and run `TrafficMonitor.exe`. To update, close TrafficMonitor and extract the new zip over the old folder.
-
-Use `C:\Program Files` (or another folder only administrators can write to). TrafficMonitor runs as administrator, so if it sits in a folder your normal user can write to (Desktop, Downloads, `AppData`), any program running as you could replace the exe or drop a DLL into `plugins\` and get administrator rights at the next start.
-
 ## Privacy
 
 TrafficMonitor has no telemetry and no account. It connects to the internet only in these cases:
@@ -62,13 +83,6 @@ TrafficMonitor has no telemetry and no account. It connects to the internet only
 | Together with the update check, only if plugins are installed | Upstream plugin list on GitHub | A normal web request |
 
 Every request goes straight from your PC to that service. The maintainer of this fork receives nothing.
-
-## RAM temperature
-
-1. Options → General settings → hardware monitoring: tick **Main board** (it also turns on RAM sensors)
-2. Right-click the taskbar window → display settings: tick **RAM Temperature**
-
-You only get a value if your modules have a thermal sensor. Almost every DDR5 module has one, but only some DDR4 modules do.
 
 ## Build
 

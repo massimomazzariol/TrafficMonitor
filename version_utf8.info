@@ -1,7 +1,7 @@
 ﻿<root>
 	<version>1.86.3</version>
 	<GitHub>
-		<link_x64>https://github.com/massimomazzariol/TrafficMonitor/releases/download/V1.86.3/TrafficMonitor_V1.86.3_x64.zip</link_x64>
+		<link_x64>https://github.com/massimomazzariol/TrafficMonitor/releases/download/V1.86.3/TrafficMonitor_V1.86.3_x64.msi</link_x64>
 	</GitHub>
 	<update_contents>
 		<contents_zh_cn>LibreHardwareMonitorLib 升级到 0.9.6（使用 PawnIO 代替 WinRing0，不再被 Windows Defender 报毒）。\n修正 Intel CPU 平均温度偏低的问题。\n修正 CPU 频率读取问题。\n新增内存温度显示。\n合并上游未合并 PR 的修复：网卡变化导致的崩溃、睡眠唤醒后网络监控恢复、历史流量记录丢失。\n新增 MSI 安装程序（安装到 Program Files）。公网 IP 查询在 ipify 不可用时改用 Cloudflare。</contents_zh_cn>

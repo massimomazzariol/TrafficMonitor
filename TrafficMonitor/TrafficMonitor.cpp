@@ -12,6 +12,7 @@
 #include "auto_start_helper.h"
 #include "AppAlreadyRuningDlg.h"
 #include "WindowsSettingHelper.h"
+#include "ForkConfig.h"
 #include "SkinManager.h"
 #include "SettingsHelper.h"
 #ifndef DISABLE_WINDOWS_WEB_EXPERIENCE_DETECTOR
@@ -71,8 +72,8 @@ void CTrafficMonitorApp::LoadConfig()
     //m_general_data.allow_skin_cover_font = ini.GetBool(_T("general"), _T("allow_skin_cover_font"), true);
     //m_general_data.allow_skin_cover_text = ini.GetBool(_T("general"), _T("allow_skin_cover_text"), true);
     m_general_data.show_all_interface = ini.GetBool(L"general", L"show_all_interface", false);
-    bool is_chinese_language{ m_str_table.IsSimplifiedChinese() };     //当前语言是否为简体中文
-    m_general_data.update_source = ini.GetInt(L"general", L"update_source", is_chinese_language ? 1 : 0);   //如果当前语言为简体，则默认更新源为Gitee，否则为GitHub
+    //Fork: everything (updates, plugin and skin lists) comes from GitHub; the Gitee option is hidden in the settings
+    m_general_data.update_source = static_cast<int>(CUpdateHelper::UpdateSource::GitHubSource);
     m_general_data.cpu_usage_acquire_method = static_cast<GeneralSettingData::CpuUsageAcquireMethod>(ini.GetInt(L"general", L"cpu_usage_acquire_method", GeneralSettingData::CA_PDH));
     m_general_data.monitor_time_span = ini.GetInt(L"general", L"monitor_time_span", 1000);
     if (m_general_data.monitor_time_span < MONITOR_TIME_SPAN_MIN || m_general_data.monitor_time_span > MONITOR_TIME_SPAN_MAX)
@@ -1353,42 +1354,14 @@ void CTrafficMonitorApp::OnHelp()
 
 void CTrafficMonitorApp::OnFrequentyAskedQuestions()
 {
-    // TODO: 在此添加命令处理程序代码
-    CString url_domain;
-    if (static_cast<CUpdateHelper::UpdateSource>(m_general_data.update_source) == CUpdateHelper::UpdateSource::GiteeSource)
-        url_domain = _T("gitee.com");
-    else
-        url_domain = _T("github.com");
-    CString file_name;
-    if (m_str_table.IsSimplifiedChinese())
-        file_name = _T("Help.md");
-    else
-        file_name = _T("Help_en-us.md");
-    CString url;
-    url.Format(_T("https://%s/zhongyang219/TrafficMonitor/blob/master/%s"), url_domain.GetString(), file_name.GetString());
-    ShellExecute(NULL, _T("open"), url, NULL, NULL, SW_SHOW);
+    ShellExecute(NULL, _T("open"), ForkConfig::FAQ_URL, NULL, NULL, SW_SHOW);
 }
 
 
 void CTrafficMonitorApp::OnUpdateLog()
 {
-    // TODO: 在此添加命令处理程序代码
-    CString url_domain;
-    if (static_cast<CUpdateHelper::UpdateSource>(m_general_data.update_source) == CUpdateHelper::UpdateSource::GiteeSource)
-        url_domain = _T("gitee.com");
-    else
-        url_domain = _T("github.com");
-    wstring language_tag = m_str_table.GetLanguageInfo().bcp_47;
-    CString file_name;
-    if (language_tag == L"zh-CN")
-        file_name = _T("update_log.md");
-    else if (language_tag == L"zh-TW")
-        file_name = _T("update_log_zh-tw.md");
-    else
-        file_name = _T("update_log_en-us.md");
-    CString url;
-    url.Format(_T("https://%s/zhongyang219/TrafficMonitor/blob/master/UpdateLog/%s"), url_domain.GetString(), file_name.GetString());
-    ShellExecute(NULL, _T("open"), url, NULL, NULL, SW_SHOW);
+    //The fork's changes are in its release notes
+    ShellExecute(NULL, _T("open"), ForkConfig::RELEASES_URL, NULL, NULL, SW_SHOW);
 }
 
 
