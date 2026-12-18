@@ -14,6 +14,7 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 | **New: RAM temperature.** Shows the hottest DIMM, read from the SPD thermal sensor on DDR4/DDR5 modules | Not available |
 | **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
+| **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP | Fork only |
 
 ## Requirements
 
@@ -21,6 +22,16 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 - [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download/dotnet-framework) (already part of Windows 10 1803+ and Windows 11)
 - **[PawnIO](https://pawnio.eu)**, needed for temperatures. Install it once with `winget install namazso.PawnIO` or with the installer from pawnio.eu. Without it, network, CPU and RAM usage still work, but temperatures stay empty.
 - Run TrafficMonitor as administrator to read the hardware sensors.
+
+## Install
+
+1. Download `TrafficMonitor_V<version>_x64.zip` from [Releases](https://github.com/massimomazzariol/TrafficMonitor/releases/latest)
+2. Extract it to **`C:\Program Files\TrafficMonitor`**
+3. Run `TrafficMonitor.exe` and accept the administrator prompt
+
+Use `C:\Program Files` (or another folder only administrators can write to). TrafficMonitor runs as administrator, so if it sits in a folder your normal user can write to (Desktop, Downloads, `AppData`), any program running as you could replace the exe or drop a DLL into `plugins\` and get administrator rights at the next start.
+
+To update, close TrafficMonitor and extract the new zip over the old folder. `config.ini` and the traffic history are kept.
 
 ## RAM temperature
 

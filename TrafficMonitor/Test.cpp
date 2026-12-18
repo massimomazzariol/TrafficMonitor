@@ -11,7 +11,7 @@
 static void TestHttpQequest()
 {
     wstring result;
-    bool rtn = CCommon::GetURL(L"https://v4.yinghualuo.cn/bejson", result, true, L"TrafficMonitor_V1.78");
+    bool rtn = CCommon::GetURL(L"https://api.ipify.org?format=json", result, true);
     int a = 0;
 }
 
