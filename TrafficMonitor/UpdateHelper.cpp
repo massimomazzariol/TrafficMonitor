@@ -2,6 +2,7 @@
 #include "UpdateHelper.h"
 #include "SimpleXML.h"
 #include "Common.h"
+#include "ForkConfig.h"
 
 
 CUpdateHelper::CUpdateHelper()
@@ -21,16 +22,16 @@ void CUpdateHelper::SetUpdateSource(UpdateSource update_source)
 bool CUpdateHelper::CheckForUpdate()
 {
     wstring version_info;
-    //Fork: releases live only on GitHub (massimomazzariol/TrafficMonitor), so the Gitee source is ignored
+    //Fork: releases live only on the fork's GitHub repository, so the Gitee source is ignored
     m_update_source = UpdateSource::GitHubSource;
     //使用GitHub更新源
     if (m_update_source == UpdateSource::GitHubSource)
     {
-        if (CCommon::GetURL(L"https://raw.githubusercontent.com/massimomazzariol/TrafficMonitor/master/version_utf8.info", version_info, true))     //获取版本信息
+        if (CCommon::GetURL(ForkConfig::UPDATE_INFO_URL, version_info, true))     //获取版本信息
         {
             m_row_data = true;
         }
-        else if (CCommon::GetURL(L"https://github.com/massimomazzariol/TrafficMonitor/blob/master/version_utf8.info", version_info, true))      //获取版本信息
+        else if (CCommon::GetURL(ForkConfig::UPDATE_INFO_FALLBACK_URL, version_info, true))      //获取版本信息
         {
             m_row_data = false;
         }
@@ -106,11 +107,12 @@ void CUpdateHelper::ParseUpdateInfo(wstring version_info)
         if (url.empty())
             return true;
         // Enforce HTTPS scheme
-        if (url.compare(0, 8, L"https://") != 0)
+        const std::wstring scheme = ForkConfig::HTTPS_SCHEME;
+        if (url.compare(0, scheme.size(), scheme) != 0)
             return false;
-        // Enforce the fork's own GitHub releases
-        const std::wstring prefix = L"github.com/massimomazzariol/TrafficMonitor/";
-        return url.compare(8, prefix.size(), prefix) == 0 && url.find(L"..") == std::wstring::npos;
+        // Enforce the fork's own GitHub releases, with no ".." path tricks
+        const std::wstring prefix = ForkConfig::TRUSTED_DOWNLOAD_PREFIX;
+        return url.compare(scheme.size(), prefix.size(), prefix) == 0 && url.find(L"..") == std::wstring::npos;
     };
 
     if (!IsValidDownloadUrl(m_link) || !IsValidDownloadUrl(m_link64) || !IsValidDownloadUrl(m_link_arm64ec))

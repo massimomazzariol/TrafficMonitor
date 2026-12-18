@@ -3,6 +3,7 @@
 #include "stdafx.h"
 
 #include "OpenHardwareMonitorImp.h"
+#include "SensorNames.h"
 #include <vector>
 
 namespace OpenHardwareMonitorApi
@@ -140,7 +141,7 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Clock && hardware->Sensors[i]->Value.HasValue)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                if (name != L"Bus Speed")
+                if (name != SensorNames::CPU_BUS_SPEED)
                     m_all_cpu_clock[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
             }
         }
@@ -160,7 +161,7 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Load)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                if (name == L"CPU Total")
+                if (name == SensorNames::CPU_TOTAL_LOAD)
                 {
                     cpu_usage = Convert::ToDouble(hardware->Sensors[i]->Value);
                     return true;
@@ -179,10 +180,10 @@ namespace OpenHardwareMonitorApi
         switch (hardware->HardwareType)
         {
         case HardwareType::Cpu:
-            temperature_name = L"Core Average";
+            temperature_name = SensorNames::CPU_TEMPERATURE;
             break;
         case HardwareType::GpuNvidia: case HardwareType::GpuAmd: case HardwareType::GpuIntel:
-            temperature_name = L"GPU Core";
+            temperature_name = SensorNames::GPU_CORE;
             break;
         default:
             break;
@@ -190,10 +191,9 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             //找到温度传感器
-            //NVMe drives expose "Warning/Critical Temperature" thresholds as Temperature sensors: keep them out of the average
             String^ sensor_name = hardware->Sensors[i]->Name;
             if (hardware->Sensors[i]->SensorType == SensorType::Temperature && hardware->Sensors[i]->Value.HasValue
-                && !sensor_name->Contains(L"Warning") && !sensor_name->Contains(L"Critical") && !sensor_name->Contains(L"Limit"))
+                && SensorNames::IsRealTemperature(sensor_name))
             {
                 float cur_temperture = Convert::ToDouble(hardware->Sensors[i]->Value);
                 all_temperature.push_back(cur_temperture);
@@ -234,8 +234,7 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Temperature && hardware->Sensors[i]->Value.HasValue)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                //Intel exposes "Distance to TjMax" as Temperature sensors: not real temperatures, they drag the average down
-                if (name->Contains(L"Distance to TjMax"))
+                if (!SensorNames::IsRealTemperature(name))
                     continue;
                 //保存每个CPU传感器的温度
                 m_all_cpu_temperature[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
@@ -261,7 +260,7 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Load)
             {
                 float cur_gpu_usage = Convert::ToDouble(hardware->Sensors[i]->Value);
-                if (hardware->Sensors[i]->Name == L"GPU Core")
+                if (hardware->Sensors[i]->Name == SensorNames::GPU_CORE)
                 {
                     gpu_usage = cur_gpu_usage;
                     return true;
@@ -281,9 +280,8 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             ISensor^ sensor = hardware->Sensors[i];
-            //DIMMs also expose their "Thermal Sensor ... Limit" thresholds as Temperature sensors: skip them
             if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue && sensor->Value.Value > temperature
-                && !sensor->Name->Contains(L"Limit") && !sensor->Name->Contains(L"Resolution"))
+                && SensorNames::IsRealTemperature(sensor->Name))
                 temperature = sensor->Value.Value;
         }
         for (int i = 0; i < hardware->SubHardware->Length; i++)
@@ -292,21 +290,21 @@ namespace OpenHardwareMonitorApi
 
     double COpenHardwareMonitor::GpuScore(IHardware^ hardware)
     {
-        //dedicated memory in MB; the fraction keeps the old Nvidia > AMD > Intel order on ties
+        //dedicated memory in MB, plus a tiebreak by vendor
         double memory{};
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             ISensor^ sensor = hardware->Sensors[i];
             if (sensor->SensorType == SensorType::SmallData && sensor->Value.HasValue
-                && (sensor->Name == L"GPU Memory Total" || sensor->Name == L"D3D Dedicated Memory Total")
+                && (sensor->Name == SensorNames::GPU_MEMORY_TOTAL || sensor->Name == SensorNames::GPU_D3D_DEDICATED_MEMORY_TOTAL)
                 && sensor->Value.Value > memory)
                 memory = sensor->Value.Value;
         }
         switch (hardware->HardwareType)
         {
-        case HardwareType::GpuNvidia: return memory + 0.3;
-        case HardwareType::GpuAmd: return memory + 0.2;
-        default: return memory + 0.1;
+        case HardwareType::GpuNvidia: return memory + GPU_TIEBREAK_NVIDIA;
+        case HardwareType::GpuAmd: return memory + GPU_TIEBREAK_AMD;
+        default: return memory + GPU_TIEBREAK_OTHER;
         }
     }
 
@@ -317,7 +315,7 @@ namespace OpenHardwareMonitorApi
             //找到负载
             if (hardware->Sensors[i]->SensorType == SensorType::Load)
             {
-                if (hardware->Sensors[i]->Name == L"Total Activity")
+                if (hardware->Sensors[i]->Name == SensorNames::DISK_TOTAL_ACTIVITY)
                 {
                     hdd_usage = Convert::ToDouble(hardware->Sensors[i]->Value);
                     return true;
@@ -356,10 +354,9 @@ namespace OpenHardwareMonitorApi
 
     void COpenHardwareMonitor::InsertValueToMap(std::map<std::wstring, float>& value_map, const std::wstring& key, float value)
     {
-        //identical names (e.g. two equal disks or GPUs) become "name", "name #1", "name #2", ...
         std::wstring unique_key = key;
         for (int num = 1; value_map.count(unique_key) != 0; num++)
-            unique_key = key + L" #" + std::to_wstring(num);
+            unique_key = key + DUPLICATE_NAME_SEPARATOR + std::to_wstring(num);
         value_map[unique_key] = value;
     }
 

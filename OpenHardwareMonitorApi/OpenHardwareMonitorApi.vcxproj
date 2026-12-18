@@ -212,6 +212,7 @@
     <ClInclude Include="..\include\OpenHardwareMonitor\OpenHardwareMonitorGlobal.h" />
     <ClInclude Include="OpenHardwareMonitorImp.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="SensorNames.h" />
     <ClInclude Include="Stdafx.h" />
     <ClInclude Include="UpdateVisitor.h" />
   </ItemGroup>

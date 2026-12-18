@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "TrafficMonitor.h"
 #include "TrafficMonitorDlg.h"
+#include "ForkConfig.h"
 #include "afxdialogex.h"
 #include "Test.h"
 #include "PluginManagerDlg.h"
@@ -1355,7 +1356,7 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
     if (last_net_speed_time != 0)
     {
         const ULONGLONG elapsed = net_speed_time - last_net_speed_time;
-        if (elapsed > 30000 || elapsed == 0)
+        if (elapsed > ForkConfig::MAX_SAMPLE_GAP_MS || elapsed == 0)
         {
             cur_in_speed = 0;
             cur_out_speed = 0;
@@ -1365,7 +1366,7 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
             time_span = static_cast<int>(elapsed);
     }
     if (time_span <= 0)
-        time_span = 1000;
+        time_span = ForkConfig::FALLBACK_SAMPLE_SPAN_MS;
     last_net_speed_time = net_speed_time;
 
     //将当前监控时间间隔的流量转换成每秒时间间隔内的流量
@@ -1778,7 +1779,7 @@ void CTrafficMonitorDlg::OnTimer(UINT_PTR nIDEvent)
     if (nIDEvent == INIT_CONNECT_TIMER)
     {
         const bool operational = m_resume_adapter_operational.load();
-        if (operational || ++m_resume_retry_count > 30)
+        if (operational || ++m_resume_retry_count > ForkConfig::RESUME_MAX_RETRIES)
         {
             KillTimer(INIT_CONNECT_TIMER);
             m_resume_retry_count = 0;
@@ -3285,7 +3286,7 @@ UINT CTrafficMonitorDlg::OnPowerBroadcast(UINT nPowerEvent, LPARAM nEventData)
             m_monitor_data_required = true;
             SetTimer(MONITOR_TIMER, theApp.m_general_data.monitor_time_span, nullptr);
             KillTimer(INIT_CONNECT_TIMER);
-            SetTimer(INIT_CONNECT_TIMER, 10000, nullptr);
+            SetTimer(INIT_CONNECT_TIMER, ForkConfig::RESUME_RETRY_INTERVAL_MS, nullptr);
         }
     }
     return CDialog::OnPowerBroadcast(nPowerEvent, nEventData);

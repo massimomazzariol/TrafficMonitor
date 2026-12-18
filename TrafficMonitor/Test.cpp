@@ -6,12 +6,13 @@
 #include "IniHelper.h"
 #include "PluginUpdateHelper.h"
 #include "MessageDlg.h"
+#include "ForkConfig.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static void TestHttpQequest()
 {
     wstring result;
-    bool rtn = CCommon::GetURL(L"https://api.ipify.org?format=json", result, true);
+    bool rtn = CCommon::GetURL(ForkConfig::PUBLIC_IP_URL_V4, result, true);
     int a = 0;
 }
 

@@ -798,6 +798,7 @@
     <ClInclude Include="Dxgi1Support2.h" />
     <ClInclude Include="FileDialogEx.h" />
     <ClInclude Include="FilePathHelper.h" />
+    <ClInclude Include="ForkConfig.h" />
     <ClInclude Include="HighResolutionTimer.h" />
     <ClInclude Include="HistoryTrafficCalendarDlg.h" />
     <ClInclude Include="HistoryTrafficFile.h" />

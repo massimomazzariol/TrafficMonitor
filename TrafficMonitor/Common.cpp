@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Common.h"
 #include "TrafficMonitor.h"
+#include "ForkConfig.h"
 
 
 CCommon::CCommon()
@@ -872,21 +873,21 @@ bool CCommon::GetURL(const wstring& url, wstring& result, bool utf8, const wstri
 
 void CCommon::GetInternetIp2(wstring& ip_address, wstring& ip_location, bool ipv6)
 {
-    //ipify: returns only {"ip":"..."}, no location and no third-party geolocation of the user
+    //Services and keys: see ForkConfig.h
     wstring raw_string;
     ip_location.clear();
     ip_address.clear();
-    if (GetURL((ipv6 ? L"https://api6.ipify.org?format=json" : L"https://api.ipify.org?format=json"), raw_string, true))
-        ip_address = GetJsonValueSimple(raw_string, L"ip");
-    //Fallback where ipify is unreachable (some networks, e.g. in China): Cloudflare's trace page, also IP only.
+    if (GetURL((ipv6 ? ForkConfig::PUBLIC_IP_URL_V6 : ForkConfig::PUBLIC_IP_URL_V4), raw_string, true))
+        ip_address = GetJsonValueSimple(raw_string, ForkConfig::PUBLIC_IP_JSON_KEY);
     //GetURL joins the lines, so the value ends at the first character that cannot be part of an address.
-    if (ip_address.empty() && GetURL((ipv6 ? L"https://[2606:4700:4700::1111]/cdn-cgi/trace" : L"https://1.1.1.1/cdn-cgi/trace"), raw_string, true))
+    if (ip_address.empty() && GetURL((ipv6 ? ForkConfig::PUBLIC_IP_FALLBACK_URL_V6 : ForkConfig::PUBLIC_IP_FALLBACK_URL_V4), raw_string, true))
     {
-        size_t pos = raw_string.find(L"ip=");
+        const wstring key = ForkConfig::PUBLIC_IP_FALLBACK_KEY;
+        size_t pos = raw_string.find(key);
         if (pos != wstring::npos)
         {
-            pos += 3;
-            size_t end = raw_string.find_first_not_of(L"0123456789abcdefABCDEF.:", pos);
+            pos += key.size();
+            size_t end = raw_string.find_first_not_of(ForkConfig::IP_ADDRESS_CHARS, pos);
             ip_address = raw_string.substr(pos, end == wstring::npos ? wstring::npos : end - pos);
         }
     }
