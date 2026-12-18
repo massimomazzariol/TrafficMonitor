@@ -19,28 +19,45 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 
 ## How to install
 
-About 2 minutes.
+### Quick install (winget)
 
-1. **Install PawnIO**, the signed driver that reads the hardware sensors. Open a terminal and run:
-   ```
-   winget install namazso.PawnIO
-   ```
-   Or use the installer from [pawnio.eu](https://pawnio.eu). Without PawnIO, network, CPU and RAM usage still work, but temperatures stay empty.
-2. **Download** `TrafficMonitor_V<version>_x64.msi` from the [latest release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest).
-3. **Run it.** The installer is not code-signed, so Windows may show "Windows protected your PC": click *More info* → *Run anyway*. If the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) is missing, setup says so and stops.
-4. **Start TrafficMonitor** from the Start menu and accept the administrator prompt (it needs it to read the sensors).
-5. **Turn on temperatures:** right-click the tray icon → *Options...* → *General Settings* → *Hardware Monitoring*: tick **CPU**, **GPU**, **Hard disk** and **Main board** (Main board also turns on RAM temperature).
-6. **Show them in the taskbar:** right-click the taskbar window → *Display Settings...* and tick the items you want, for example *CPU Temperature* or *RAM Temperature*.
-7. **Start with Windows** (optional): *Options...* → *General Settings* → tick *Auto run when Windows starts*.
+Open a terminal and run:
+
+```
+winget install massimomazzariol.TrafficMonitor
+```
+
+One command installs TrafficMonitor in `C:\Program Files\TrafficMonitor`, plus what it needs: the signed **PawnIO** driver (for temperatures) and the Visual C++ runtime. Then go to [First start](#first-start).
+
+> The winget package is waiting for approval in the winget catalog. Until it is live, use the manual install below.
+
+### Manual install (MSI or ZIP)
+
+Every [release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest) has two downloads:
+
+| File | What it is |
+|---|---|
+| `TrafficMonitor_V<version>_x64.msi` | **Installer (recommended).** Installs to `C:\Program Files\TrafficMonitor`, adds a Start menu entry, uninstalls from Settings → Apps |
+| `TrafficMonitor_V<version>_x64.zip` | Portable copy, see [Portable zip](#portable-zip) |
+
+With the MSI:
+
+1. **Install PawnIO**, the signed driver that reads the hardware sensors: `winget install namazso.PawnIO`, or the installer from [pawnio.eu](https://pawnio.eu). Without PawnIO, network, CPU and RAM usage still work, but temperatures stay empty.
+2. **Run the MSI.** It is not code-signed, so Windows may show "Windows protected your PC": click *More info* → *Run anyway*. If the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) is missing, setup says so and stops.
+
+### First start
+
+1. **Start TrafficMonitor** from the Start menu and accept the administrator prompt (it needs it to read the sensors).
+2. **Turn on temperatures:** right-click the tray icon → *Options...* → *General Settings* → *Hardware Monitoring*: tick **CPU**, **GPU**, **Hard disk** and **Main board** (Main board also turns on RAM temperature).
+3. **Show them in the taskbar:** right-click the taskbar window → *Display Settings...* and tick the items you want, for example *CPU Temperature* or *RAM Temperature*.
+4. **Start with Windows** (optional): *Options...* → *General Settings* → tick *Auto run when Windows starts*.
 
 RAM temperature needs modules with a thermal sensor: almost every DDR5 module has one, only some DDR4 modules do.
 
-> **Coming soon:** `winget install massimomazzariol.TrafficMonitor` will install everything, PawnIO included, with one command. The package is under review.
-
 ### Update and uninstall
 
-- **Update:** TrafficMonitor tells you when a new version is out and downloads the new MSI: run it. Settings and traffic history stay in `%APPDATA%\TrafficMonitor`.
-- **Uninstall:** Settings → Apps → TrafficMonitor.
+- **Update:** with winget, `winget upgrade massimomazzariol.TrafficMonitor`. Otherwise TrafficMonitor tells you when a new version is out and downloads the new MSI: run it. Settings and traffic history stay in `%APPDATA%\TrafficMonitor`.
+- **Uninstall:** Settings → Apps → TrafficMonitor, or `winget uninstall massimomazzariol.TrafficMonitor`.
 
 ### Coming from the original TrafficMonitor
 
@@ -50,7 +67,7 @@ RAM temperature needs modules with a thermal sensor: almost every DDR5 module ha
 
 ### Portable zip
 
-Prefer the MSI. If you want the zip: extract `TrafficMonitor_V<version>_x64.zip` to **`C:\Program Files\TrafficMonitor`** and run `TrafficMonitor.exe`. To update, close TrafficMonitor and extract the new zip over the old folder.
+Prefer the MSI or winget. If you want the zip: extract `TrafficMonitor_V<version>_x64.zip` to **`C:\Program Files\TrafficMonitor`** and run `TrafficMonitor.exe`. To update, close TrafficMonitor and extract the new zip over the old folder.
 
 Keep it in `C:\Program Files` (or another folder only administrators can write to). TrafficMonitor runs as administrator, so in a folder your normal user can write to (Desktop, Downloads, `AppData`), any program running as you could replace the exe or drop a DLL into `plugins\` and get administrator rights at the next start.
 
