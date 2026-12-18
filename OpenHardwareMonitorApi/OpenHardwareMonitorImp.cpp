@@ -190,7 +190,10 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             //找到温度传感器
-            if (hardware->Sensors[i]->SensorType == SensorType::Temperature)
+            //NVMe drives expose "Warning/Critical Temperature" thresholds as Temperature sensors: keep them out of the average
+            String^ sensor_name = hardware->Sensors[i]->Name;
+            if (hardware->Sensors[i]->SensorType == SensorType::Temperature
+                && !sensor_name->Contains(L"Warning") && !sensor_name->Contains(L"Critical") && !sensor_name->Contains(L"Limit"))
             {
                 float cur_temperture = Convert::ToDouble(hardware->Sensors[i]->Value);
                 all_temperature.push_back(cur_temperture);
