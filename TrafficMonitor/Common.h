@@ -109,6 +109,9 @@ public:
     //获取从1970年1月1日到现在的毫秒数
     static ULONGLONG GetCurrentTimeSinceEpochMilliseconds();
 
+    //获取系统开机时长文本
+    static CString GetSystemUpTimeString();
+
     //获取当前程序的目录
     static wstring GetModuleDir();
 
@@ -133,6 +136,9 @@ public:
      * @return 
      */
     static bool IsForegroundFullscreen(HMONITOR hMonitor = NULL);
+
+    //判断当前是否使用电池供电（用于电池供电时自动暂停独立显卡监控）
+    static bool IsSystemOnBatteryPower();
 
     //将一个字符串保存到剪贴板
     static bool CopyStringToClipboard(const wstring& str);

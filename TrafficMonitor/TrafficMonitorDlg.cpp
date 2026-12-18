@@ -18,6 +18,8 @@
 #include "WineTaskbarDlg.h"
 #include "TaskbarHelper.h"
 #include "SkinManager.h"
+#include <psapi.h>
+#pragma comment(lib, "psapi.lib")
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -227,7 +229,10 @@ CString CTrafficMonitorDlg::GetMouseTipsInfo()
     {
         temp.Format(_T("\r\n%s: %d %%"), CCommon::LoadText(IDS_HDD_USAGE), theApp.m_hdd_usage);
         tip_info += temp;
-}
+    }
+
+    temp.Format(_T("\r\n%s: %s"), CCommon::LoadText(IDS_SYSTEM_UPTIME), CCommon::GetSystemUpTimeString().GetString());
+    tip_info += temp;
 
     //添加插件项目的鼠标提示
     tip_info += theApp.GetPlauginTooltipInfo().c_str();
@@ -1495,6 +1500,17 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
     bool gpu_usage_acquired = false;
     m_get_disk_usage_by_pdh = false;
 
+    //检测电源状态变化：电池供电时自动暂停独显监控，让独立显卡能够正常下线
+#ifndef WITHOUT_TEMPERATURE
+    bool is_on_battery_power = CCommon::IsSystemOnBatteryPower();
+    if (is_on_battery_power != theApp.m_is_on_battery_power)
+    {
+        theApp.UpdateOpenHardwareMonitorEnableState();
+    }
+#else
+    const bool is_on_battery_power = false;
+#endif
+
     //获取CPU使用率
     theApp.m_cpu_usage = m_cpu_usage_helper.GetCpuUsage(theApp.m_general_data.cpu_usage_acquire_method == GeneralSettingData::CA_CPU_TIME);
 
@@ -1506,7 +1522,8 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
     //}
 
     //获取GPU利用率
-    if (lite_version /*|| is_arm64ec*/ || !theApp.m_general_data.IsHardwareEnable(HI_GPU))
+    //电池供电时改走PDH轻量接口获取GPU利用率，避免通过LibreHardwareMonitor轮询独显导致独显无法休眠
+    if (lite_version || is_on_battery_power /*|| is_arm64ec*/ || !theApp.m_general_data.IsHardwareEnable(HI_GPU))
     {
         if (m_gpu_usage_helper.GetGpuUsage(theApp.m_gpu_usage))
             gpu_usage_acquired = true;
@@ -1550,6 +1567,12 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
     theApp.m_memory_usage = statex.dwMemoryLoad;
     theApp.m_used_memory = static_cast<int>((statex.ullTotalPhys - statex.ullAvailPhys) / 1024);
     theApp.m_total_memory = static_cast<int>(statex.ullTotalPhys / 1024);
+
+    PERFORMANCE_INFORMATION performance{};
+    if (GetPerformanceInfo(&performance, sizeof(performance)))
+        theApp.m_committed_memory_bytes = static_cast<long long>(performance.CommitTotal) * performance.PageSize;
+    else
+        theApp.m_committed_memory_bytes = -1;
 
 #ifndef WITHOUT_TEMPERATURE
     //获取温度

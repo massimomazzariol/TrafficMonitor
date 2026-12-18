@@ -14,6 +14,7 @@
 #include "SimpleXML.h"
 #include "TaskbarDefaultStyle.h"
 #include <map>
+#include <atomic>
 #include "OpenHardwareMonitor/OpenHardwareMonitorApi.h"
 #include "PluginManager.h"
 #include "Nullable.hpp"
@@ -49,6 +50,7 @@ public:
     unsigned __int64 m_out_speed{};     //上传速度
     int m_cpu_usage{ -1 };      //CPU利用率
     int m_memory_usage{ -1 };   //内存利用率
+    std::atomic<long long> m_committed_memory_bytes{ -1 };
     int m_used_memory{};    //可用物理内存（单位为KB）
     int m_total_memory{};   //物理内存总量（单位为KB）
     float m_cpu_temperature{ -1 };  //CPU温度
@@ -59,6 +61,7 @@ public:
     float m_memory_temperature{ -1 };       //RAM temperature (hottest DIMM)
     int m_gpu_usage{ -1 };      //显卡利用率
     int m_hdd_usage{ -1 };      //硬盘利用率
+    bool m_is_on_battery_power{ false };    //当前是否使用电池供电（电池供电时自动暂停独立显卡监控）
 
     unsigned __int64 m_today_up_traffic{};  //今天已使用的上传流量
     unsigned __int64 m_today_down_traffic{};    //今天已使用的下载流量

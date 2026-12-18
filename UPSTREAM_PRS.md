@@ -14,6 +14,10 @@ Last review: December 2026, 36 open PRs.
 | [#2412](https://github.com/zhongyang219/TrafficMonitor/pull/2412) | Will | Up/down labels did not follow "swap upload and download" |
 | [#2390](https://github.com/zhongyang219/TrafficMonitor/pull/2390) | anupamme | Unbounded string copy in the crash handler |
 | [#2414](https://github.com/zhongyang219/TrafficMonitor/pull/2414) | anupamme | memcpy into the draw hook without checking that the page is writable. Its null check sits after the pointer is used, so only the writable check does something |
+| [#2401](https://github.com/zhongyang219/TrafficMonitor/pull/2401) | BombaxCeiba | Crash in the Direct2D text hook when a plugin draws into an empty rectangle |
+| [#2294](https://github.com/zhongyang219/TrafficMonitor/pull/2294) | ycfeng | New: system uptime in the main window and taskbar tooltips (the fork added the text to all 18 languages) |
+| [#2460](https://github.com/zhongyang219/TrafficMonitor/pull/2460) | CandyTek | New: "committed memory" as a memory display mode (the fork added the text to all 18 languages) |
+| [#2395](https://github.com/zhongyang219/TrafficMonitor/pull/2395) | kino516 | On battery, GPU sensors are paused so a laptop's dedicated GPU can power down. GPU usage still comes from Windows counters. Its GitHub Actions workflow was left out |
 
 ## Taken with changes
 
@@ -31,8 +35,11 @@ Last review: December 2026, 36 open PRs.
 | #2457, #2428, #2240 | Typo fixes, a README badge and a CI workflow: nothing for users |
 | #2430, #2419 | Translation updates |
 | #2125, #1326, #1212 | Old skin, old feature and CMake build: out of date with the current code |
+| [#2450](https://github.com/zhongyang219/TrafficMonitor/pull/2450) | Changes the plugin interface to serve one specific plugin |
+| [#2451](https://github.com/zhongyang219/TrafficMonitor/pull/2451) | ARM64 build, +883 lines: no ARM64 PC to test it on |
 
-## Still to review
+## On hold
 
 - **Windows 11 taskbar position:** six PRs fix the same problem in different ways (#2462, #2445, #2437, #2436, #2421, #2408). Only one can go in.
-- **Features:** committed memory (#2460), ping (#2431), uptime (#2294), decimal places (#2342), ARM64 build (#2451), and #2395, #2400, #2442, #2450, #2454, #2387, #2401.
+- **Taskbar window on Windows 11:** show it on every monitor (#2400, #2442), reserve space next to the tray (#2454, #2387). Same area of code as the position PRs, so they wait for that choice.
+- **Larger features:** network latency (ping) monitoring (#2431), configurable decimal places (#2342).

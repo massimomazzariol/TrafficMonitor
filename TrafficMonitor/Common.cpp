@@ -663,6 +663,18 @@ ULONGLONG CCommon::GetCurrentTimeSinceEpochMilliseconds()
     return millisecondsSince1970;
 }
 
+CString CCommon::GetSystemUpTimeString()
+{
+    const ULONGLONG total_seconds{ GetTickCount64() / 1000 };
+    const int total_hours{ static_cast<int>(total_seconds / 3600) };
+    const int minutes{ static_cast<int>((total_seconds % 3600) / 60) };
+    const int seconds{ static_cast<int>(total_seconds % 60) };
+
+    CString up_time;
+    up_time.Format(LoadText(IDS_HOUR_MINUTE_SECOND), total_hours, minutes, seconds);
+    return up_time;
+}
+
 wstring CCommon::GetModuleDir()
 {
     wchar_t path[MAX_PATH];
@@ -863,10 +875,21 @@ void CCommon::GetInternetIp2(wstring& ip_address, wstring& ip_location, bool ipv
     //ipify: returns only {"ip":"..."}, no location and no third-party geolocation of the user
     wstring raw_string;
     ip_location.clear();
+    ip_address.clear();
     if (GetURL((ipv6 ? L"https://api6.ipify.org?format=json" : L"https://api.ipify.org?format=json"), raw_string, true))
         ip_address = GetJsonValueSimple(raw_string, L"ip");
-    else
-        ip_address.clear();
+    //Fallback where ipify is unreachable (some networks, e.g. in China): Cloudflare's trace page, also IP only.
+    //GetURL joins the lines, so the value ends at the first character that cannot be part of an address.
+    if (ip_address.empty() && GetURL((ipv6 ? L"https://[2606:4700:4700::1111]/cdn-cgi/trace" : L"https://1.1.1.1/cdn-cgi/trace"), raw_string, true))
+    {
+        size_t pos = raw_string.find(L"ip=");
+        if (pos != wstring::npos)
+        {
+            pos += 3;
+            size_t end = raw_string.find_first_not_of(L"0123456789abcdefABCDEF.:", pos);
+            ip_address = raw_string.substr(pos, end == wstring::npos ? wstring::npos : end - pos);
+        }
+    }
 }
 
 
@@ -1272,6 +1295,15 @@ void CCommon::SetNumberBit(unsigned int& num, int bit, bool value)
 bool CCommon::GetNumberBit(unsigned int num, int bit)
 {
     return (num & (1 << bit)) != 0;
+}
+
+bool CCommon::IsSystemOnBatteryPower()
+{
+    SYSTEM_POWER_STATUS sps{};
+    if (!GetSystemPowerStatus(&sps))
+        return false;   //获取电源状态失败时按交流供电处理，避免误关闭独显监控
+    //ACLineStatus：0=电池供电，1=交流供电，255=未知。未知时按交流供电处理。
+    return sps.ACLineStatus == 0;
 }
 
 COLORREF CCommon::GetWindowsThemeColor()

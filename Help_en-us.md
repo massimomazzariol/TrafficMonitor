@@ -1,5 +1,3 @@
-**[简体中文](./Help.md) | English**
-
 # TrafficMonitor Frequently Asked Questions
 This is the page about the Frequently Asked Questions of TrafficMonitor. If you want to view the detailed introduction of the functions and usage of TrafficMonitor, please [click here](https://github.com/zhongyang219/TrafficMonitor/wiki) to go the the TraffinMonitor Wiki page.
 
@@ -169,7 +167,7 @@ Click the link below to download and install the Microsoft Visual C++ runtime en
 
 The Hardware Monitor plug in is now available. It can display all the monitoring items in LibreHardwareMonitor.
 
-![](images/420555677-53bd3ac9-1c55-4212-aa68-1fe5711e9fbc.png)
+![](Screenshots/420555677-53bd3ac9-1c55-4212-aa68-1fe5711e9fbc.png)
 
 For instructions and download links, please click the link below to go to the plug-in download page:
 
