@@ -127,6 +127,7 @@ namespace OpenHardwareMonitorApi
     }
 
     bool COpenHardwareMonitor::GetCPUFreq(IHardware^ hardware, float& freq) {
+        m_all_cpu_clock.clear();
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             if (hardware->Sensors[i]->SensorType == SensorType::Clock)
@@ -136,6 +137,8 @@ namespace OpenHardwareMonitorApi
                     m_all_cpu_clock[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
             }
         }
+        if (m_all_cpu_clock.empty())
+            return false;
         float sum{};
         for (auto i : m_all_cpu_clock)
             sum += i.second;
@@ -150,7 +153,7 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Load)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                if (name != L"CPU Total")
+                if (name == L"CPU Total")
                 {
                     cpu_usage = Convert::ToDouble(hardware->Sensors[i]->Value);
                     return true;
@@ -221,6 +224,9 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Temperature)
             {
                 String^ name = hardware->Sensors[i]->Name;
+                //Intel exposes "Distance to TjMax" as Temperature sensors: not real temperatures, they drag the average down
+                if (name->Contains(L"Distance to TjMax"))
+                    continue;
                 //保存每个CPU传感器的温度
                 m_all_cpu_temperature[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
             }
