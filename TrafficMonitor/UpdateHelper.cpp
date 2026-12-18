@@ -21,14 +21,16 @@ void CUpdateHelper::SetUpdateSource(UpdateSource update_source)
 bool CUpdateHelper::CheckForUpdate()
 {
     wstring version_info;
+    //Fork: releases live only on GitHub (massimomazzariol/TrafficMonitor), so the Gitee source is ignored
+    m_update_source = UpdateSource::GitHubSource;
     //使用GitHub更新源
     if (m_update_source == UpdateSource::GitHubSource)
     {
-        if (CCommon::GetURL(L"https://raw.githubusercontent.com/zhongyang219/TrafficMonitor/master/version_utf8.info", version_info, true))     //获取版本信息
+        if (CCommon::GetURL(L"https://raw.githubusercontent.com/massimomazzariol/TrafficMonitor/master/version_utf8.info", version_info, true))     //获取版本信息
         {
             m_row_data = true;
         }
-        else if (CCommon::GetURL(L"https://github.com/zhongyang219/TrafficMonitor/blob/master/version_utf8.info", version_info, true))      //获取版本信息
+        else if (CCommon::GetURL(L"https://github.com/massimomazzariol/TrafficMonitor/blob/master/version_utf8.info", version_info, true))      //获取版本信息
         {
             m_row_data = false;
         }
@@ -106,10 +108,9 @@ void CUpdateHelper::ParseUpdateInfo(wstring version_info)
         // Enforce HTTPS scheme
         if (url.compare(0, 8, L"https://") != 0)
             return false;
-        // Enforce trusted hosting domains (GitHub or Gitee)
-        const std::wstring host = url.substr(8);
-        return (host.compare(0, 11, L"github.com/") == 0 ||
-                host.compare(0, 10, L"gitee.com/") == 0);
+        // Enforce the fork's own GitHub releases
+        const std::wstring prefix = L"github.com/massimomazzariol/TrafficMonitor/";
+        return url.compare(8, prefix.size(), prefix) == 0;
     };
 
     if (!IsValidDownloadUrl(m_link) || !IsValidDownloadUrl(m_link64) || !IsValidDownloadUrl(m_link_arm64ec))
