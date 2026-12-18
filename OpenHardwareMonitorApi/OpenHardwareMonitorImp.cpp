@@ -278,7 +278,9 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             ISensor^ sensor = hardware->Sensors[i];
-            if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue && sensor->Value.Value > temperature)
+            //DIMMs also expose their "Thermal Sensor ... Limit" thresholds as Temperature sensors: skip them
+            if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue && sensor->Value.Value > temperature
+                && !sensor->Name->Contains(L"Limit") && !sensor->Name->Contains(L"Resolution"))
                 temperature = sensor->Value.Value;
         }
         for (int i = 0; i < hardware->SubHardware->Length; i++)
