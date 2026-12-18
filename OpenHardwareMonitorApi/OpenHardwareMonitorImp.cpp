@@ -53,12 +53,7 @@ namespace OpenHardwareMonitorApi
 
     float COpenHardwareMonitor::GpuTemperature()
     {
-        if (m_gpu_nvidia_temperature >= 0)
-            return m_gpu_nvidia_temperature;
-        else if (m_gpu_ati_temperature >= 0)
-            return m_gpu_ati_temperature;
-        else
-            return m_gpu_intel_temperature;
+        return m_gpu_temperature;
     }
 
     float COpenHardwareMonitor::HDDTemperature()
@@ -78,12 +73,7 @@ namespace OpenHardwareMonitorApi
 
     float COpenHardwareMonitor::GpuUsage()
     {
-        if (m_gpu_nvidia_usage >= 0)
-            return m_gpu_nvidia_usage;
-        else if (m_gpu_ati_usage >= 0)
-            return m_gpu_ati_usage;
-        else
-            return m_gpu_intel_usage;
+        return m_gpu_usage;
     }
 
     float COpenHardwareMonitor::CpuFreq()
@@ -285,6 +275,26 @@ namespace OpenHardwareMonitorApi
             GetMaxTemperature(hardware->SubHardware[i], temperature);
     }
 
+    double COpenHardwareMonitor::GpuScore(IHardware^ hardware)
+    {
+        //dedicated memory in MB; the fraction keeps the old Nvidia > AMD > Intel order on ties
+        double memory{};
+        for (int i = 0; i < hardware->Sensors->Length; i++)
+        {
+            ISensor^ sensor = hardware->Sensors[i];
+            if (sensor->SensorType == SensorType::SmallData && sensor->Value.HasValue
+                && (sensor->Name == L"GPU Memory Total" || sensor->Name == L"D3D Dedicated Memory Total")
+                && sensor->Value.Value > memory)
+                memory = sensor->Value.Value;
+        }
+        switch (hardware->HardwareType)
+        {
+        case HardwareType::GpuNvidia: return memory + 0.3;
+        case HardwareType::GpuAmd: return memory + 0.2;
+        default: return memory + 0.1;
+        }
+    }
+
     bool COpenHardwareMonitor::GetHddUsage(IHardware^ hardware, float& hdd_usage)
     {
         for (int i = 0; i < hardware->Sensors->Length; i++)
@@ -315,15 +325,12 @@ namespace OpenHardwareMonitorApi
     void COpenHardwareMonitor::ResetAllValues()
     {
         m_cpu_temperature = -1;
-        m_gpu_nvidia_temperature = -1;
-        m_gpu_ati_temperature = -1;
-        m_gpu_intel_temperature = -1;
+        m_gpu_temperature = -1;
+        m_gpu_score = -1;
         m_hdd_temperature = -1;
         m_main_board_temperature = -1;
         m_memory_temperature = -1;
-        m_gpu_nvidia_usage = -1;
-        m_gpu_ati_usage = -1;
-        m_gpu_intel_usage = -1;
+        m_gpu_usage = -1;
         m_all_hdd_temperature.clear();
         m_all_hdd_usage.clear();
         m_cpu_freq = -1;
@@ -378,23 +385,17 @@ namespace OpenHardwareMonitorApi
                     if (m_cpu_usage < 0)
                         GetCpuUsage(computer->Hardware[i], m_cpu_usage);
                     break;
-                case HardwareType::GpuNvidia:
-                    if (m_gpu_nvidia_temperature < 0)
-                        GetHardwareTemperature(computer->Hardware[i], m_gpu_nvidia_temperature);
-                    if (m_gpu_nvidia_usage < 0)
-                        GetGpuUsage(computer->Hardware[i], m_gpu_nvidia_usage);
-                    break;
-                case HardwareType::GpuAmd:
-                    if (m_gpu_ati_temperature < 0)
-                        GetHardwareTemperature(computer->Hardware[i], m_gpu_ati_temperature);
-                    if (m_gpu_ati_usage < 0)
-                        GetGpuUsage(computer->Hardware[i], m_gpu_ati_usage);
-                    break;
-                case HardwareType::GpuIntel:
-                    if (m_gpu_intel_temperature < 0)
-                        GetHardwareTemperature(computer->Hardware[i], m_gpu_intel_temperature);
-                    if (m_gpu_intel_usage < 0)
-                        GetGpuUsage(computer->Hardware[i], m_gpu_intel_usage);
+                case HardwareType::GpuNvidia: case HardwareType::GpuAmd: case HardwareType::GpuIntel:
+                {
+                    //with several GPUs (e.g. iGPU + dGPU) report the one with the most dedicated memory
+                    double score = GpuScore(computer->Hardware[i]);
+                    if (score > m_gpu_score)
+                    {
+                        m_gpu_score = score;
+                        GetHardwareTemperature(computer->Hardware[i], m_gpu_temperature);
+                        GetGpuUsage(computer->Hardware[i], m_gpu_usage);
+                    }
+                }
                     break;
                 case HardwareType::Storage:
                 {
