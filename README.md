@@ -1,5 +1,18 @@
 # TrafficMonitor: Massimo's fork
 
+<p align="center">
+  <a href="https://github.com/massimomazzariol/TrafficMonitor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/massimomazzariol/TrafficMonitor?style=for-the-badge&logo=github&label=release&color=2ea44f"></a>
+  <a href="https://github.com/massimomazzariol/TrafficMonitor/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/massimomazzariol/TrafficMonitor/total?style=for-the-badge&logo=github&color=blue"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows">
+  <a href="#requirements"><img alt="Driver: PawnIO" src="https://img.shields.io/badge/driver-PawnIO%20(signed)-success?style=for-the-badge&logo=windowsterminal&logoColor=white"></a>
+  <img alt="WinRing0 removed" src="https://img.shields.io/badge/WinRing0-removed-critical?style=for-the-badge&logo=windowsdefender&logoColor=white">
+  <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PR%20fixes-8%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
+  <a href="./LICENSE"><img alt="License: Anti 996" src="https://img.shields.io/badge/license-Anti%20996-blue?style=for-the-badge"></a>
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/massimomazzariol/TrafficMonitor?style=for-the-badge&color=orange">
+</p>
+
+<p align="center"><b>The Windows taskbar monitor, without the antivirus alerts.</b></p>
+
 A personal fork of [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor), the Windows taskbar monitor for network speed, CPU, RAM, GPU and temperatures.
 
 I use TrafficMonitor every day, and upstream has left a few problems open for months. This fork fixes them and adds what I was missing. Everything else works the same as the original. The original upstream documentation (features, skins, plugins) is in [README_en-us.md](./README_en-us.md).
@@ -15,6 +28,8 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 | **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP | Fork only |
+
+This fork also merges bug fixes from upstream pull requests that were never merged there (crashes, sleep/resume, lost history). The full list, with what was taken and what not, is in [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
 
 ## Requirements
 
