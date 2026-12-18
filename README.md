@@ -40,13 +40,16 @@ This fork also merges bug fixes from upstream pull requests that were never merg
 
 ## Install
 
-1. Download `TrafficMonitor_V<version>_x64.zip` from [Releases](https://github.com/massimomazzariol/TrafficMonitor/releases/latest)
-2. Extract it to **`C:\Program Files\TrafficMonitor`**
-3. Run `TrafficMonitor.exe` and accept the administrator prompt
+**Installer (recommended):** download `TrafficMonitor_V<version>_x64.msi` from [Releases](https://github.com/massimomazzariol/TrafficMonitor/releases/latest) and run it.
+
+- It installs to `C:\Program Files\TrafficMonitor` and adds a Start menu entry. Uninstall it from Settings → Apps.
+- Settings and traffic history are kept in `%APPDATA%\TrafficMonitor`, so they survive updates. To update, run the new MSI.
+- It needs the [Visual C++ 2015-2022 runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe); setup tells you if it is missing.
+- Windows may show "Windows protected your PC" because the installer is not code-signed: click *More info* → *Run anyway*.
+
+**Portable zip:** download `TrafficMonitor_V<version>_x64.zip`, extract it to **`C:\Program Files\TrafficMonitor`** and run `TrafficMonitor.exe`. To update, close TrafficMonitor and extract the new zip over the old folder.
 
 Use `C:\Program Files` (or another folder only administrators can write to). TrafficMonitor runs as administrator, so if it sits in a folder your normal user can write to (Desktop, Downloads, `AppData`), any program running as you could replace the exe or drop a DLL into `plugins\` and get administrator rights at the next start.
-
-To update, close TrafficMonitor and extract the new zip over the old folder. `config.ini` and the traffic history are kept.
 
 ## Privacy
 
@@ -76,6 +79,8 @@ MSBuild TrafficMonitor.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformT
 ```
 
 The output goes to `Bin\x64\Release\`.
+
+The MSI needs the [WiX Toolset](https://wixtoolset.org) (5 or later). After the Release build, run `installer\build-msi.ps1`: it reads the version from `TrafficMonitor\stdafx.h` and writes `Bin\TrafficMonitor_V<version>_x64.msi`.
 
 ## Credits and license
 

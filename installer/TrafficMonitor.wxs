@@ -1,0 +1,71 @@
+<!--
+  TrafficMonitor MSI (WiX Toolset 5 or later). Build it with installer\build-msi.ps1, which passes:
+    Version   from TrafficMonitor\stdafx.h
+    BinDir    the Release output folder
+    LangDir   TrafficMonitor\language
+    IconFile  TrafficMonitor\res\TrafficMonitor.ico
+-->
+<?define ProductName = "TrafficMonitor" ?>
+<?define Manufacturer = "massimomazzariol" ?>
+<?define ProjectUrl = "https://github.com/massimomazzariol/TrafficMonitor" ?>
+<!-- Never change the UpgradeCode: Windows uses it to find and replace older versions -->
+<?define UpgradeCode = "C7B90491-9F85-45B3-8440-50645095283B" ?>
+<!-- Registry value written by the Visual C++ 2015-2022 x64 runtime, which the app needs (MFC is linked dynamically) -->
+<?define VcRuntimeKey = "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" ?>
+<?define VcRuntimeUrl = "https://aka.ms/vs/17/release/vc_redist.x64.exe" ?>
+
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.Version)"
+           UpgradeCode="$(var.UpgradeCode)" Scope="perMachine" Language="1033">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of $(var.ProductName) is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="$(var.ProjectUrl)" />
+    <Property Id="ARPHELPLINK" Value="$(var.ProjectUrl)" />
+
+    <Property Id="VCRUNTIME_X64">
+      <RegistrySearch Root="HKLM" Key="$(var.VcRuntimeKey)" Name="Installed" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR VCRUNTIME_X64"
+            Message="$(var.ProductName) needs the Microsoft Visual C++ 2015-2022 runtime (x64). Install it from $(var.VcRuntimeUrl) and run this setup again." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(var.ProductName)">
+        <Directory Id="LANGUAGEFOLDER" Name="language" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="MainExe" Source="$(var.BinDir)\TrafficMonitor.exe" KeyPath="yes" />
+      </Component>
+      <Files Include="$(var.BinDir)\*.dll" />
+      <!-- Keeps config.ini and the traffic history in %APPDATA%\TrafficMonitor, so they survive updates and uninstall.
+           The app writes to this file, so an update never overwrites it. -->
+      <Component NeverOverwrite="yes">
+        <File Source="$(sys.SOURCEFILEDIR)global_cfg.ini" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="LanguageFiles" Directory="LANGUAGEFOLDER">
+      <Files Include="$(var.LangDir)\*.ini" />
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="AppShortcut" Name="$(var.ProductName)" Target="[#MainExe]" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\$(var.Manufacturer)\$(var.ProductName)" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="LanguageFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>
