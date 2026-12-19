@@ -962,6 +962,8 @@ BOOL CTrafficMonitorApp::InitInstance()
 #endif
     //AppData里面的程序配置文件路径
     m_config_path = m_config_dir + L"config.ini";
+    //First start: begin from the shipped defaults. Fails harmlessly when config.ini exists or no template is shipped.
+    CopyFile((m_module_dir + ForkConfig::DEFAULT_CONFIG_FILE_NAME).c_str(), m_config_path.c_str(), TRUE);
     m_history_traffic_path = m_config_dir + L"history_traffic.dat";
     m_log_path = m_config_dir + L"error.log";
 

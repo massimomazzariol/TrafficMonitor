@@ -48,6 +48,10 @@
       <Component NeverOverwrite="yes">
         <File Source="$(sys.SOURCEFILEDIR)global_cfg.ini" />
       </Component>
+      <!-- Settings template: the app copies it to config.ini on the first start only -->
+      <Component>
+        <File Source="$(sys.SOURCEFILEDIR)default_config.ini" />
+      </Component>
     </ComponentGroup>
 
     <ComponentGroup Id="LanguageFiles" Directory="LANGUAGEFOLDER">

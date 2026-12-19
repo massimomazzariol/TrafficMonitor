@@ -34,6 +34,9 @@ namespace ForkConfig
     constexpr wchar_t PUBLIC_IP_FALLBACK_KEY[] = L"ip=";
     constexpr wchar_t IP_ADDRESS_CHARS[] = L"0123456789abcdefABCDEF.:";     //IPv4 and IPv6 digits and separators
 
+    //Settings template next to the exe: copied to config.ini when there is none yet (first start)
+    constexpr wchar_t DEFAULT_CONFIG_FILE_NAME[] = L"default_config.ini";
+
     //Network monitoring after sleep/hibernate
     constexpr UINT RESUME_RETRY_INTERVAL_MS = 10000;        //how often the adapters are checked again after resume
     constexpr unsigned int RESUME_MAX_RETRIES = 30;         //then give up (30 x 10 s = 5 minutes)
