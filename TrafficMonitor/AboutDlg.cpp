@@ -30,6 +30,9 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_MUSICPLAYER2_LINK, m_musicplayer2_link);
     DDX_Control(pDX, IDC_SIMPLENOTEPAD_LINK, m_simplenotepad_link);
     DDX_Control(pDX, IDC_STATIC_GITEE, m_gitee);
+    DDX_Control(pDX, IDC_FORK_MAINTAINER_LINK, m_fork_maintainer_link);
+    DDX_Control(pDX, IDC_FORK_CONTRIBUTORS_LINK, m_fork_contributors_link);
+    DDX_Control(pDX, IDC_FORK_ISSUES_LINK, m_fork_issues_link);
 }
 
 CString CAboutDlg::GetDonateList()
@@ -51,6 +54,13 @@ bool CAboutDlg::InitializeControls()
         { CtrlTextInfo::L4, IDC_STATIC_LICENSE },
         { CtrlTextInfo::L3, IDC_STATIC_DONATE },
         { CtrlTextInfo::L2, IDC_STATIC_ACKNOWLEDGEMENT }
+        });
+    //Fork row: the name goes in before the widths are measured
+    SetDlgItemText(IDC_FORK_MAINTAINER_LINK, theApp.m_str_table.LoadTextFormat(L"TXT_ABOUT_FORK_BY", { ForkConfig::MAINTAINER_NAME }).c_str());
+    RepositionTextBasedControls({
+        { CtrlTextInfo::L4, IDC_FORK_MAINTAINER_LINK },
+        { CtrlTextInfo::L3, IDC_FORK_CONTRIBUTORS_LINK },
+        { CtrlTextInfo::L2, IDC_FORK_ISSUES_LINK }
         });
     return true;
 }
@@ -86,6 +96,11 @@ BOOL CAboutDlg::OnInitDialog()
     m_tinyxml2_link.SetURL(_T("https://github.com/leethomason/tinyxml2"));
     m_musicplayer2_link.SetURL(_T("https://github.com/zhongyang219/MusicPlayer2"));
     m_simplenotepad_link.SetURL(_T("https://github.com/zhongyang219/SimpleNotePad"));
+    for (auto* link : { &m_fork_maintainer_link, &m_fork_contributors_link, &m_fork_issues_link })
+        link->SetBackgroundColor(GetSysColor(COLOR_WINDOW));
+    m_fork_maintainer_link.SetURL(ForkConfig::MAINTAINER_URL);
+    m_fork_contributors_link.SetURL(ForkConfig::CONTRIBUTORS_URL);
+    m_fork_issues_link.SetURL(ForkConfig::ISSUES_URL);
     m_openhardwaremonitor_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_tinyxml2_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_musicplayer2_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
@@ -135,6 +150,8 @@ BOOL CAboutDlg::OnInitDialog()
     m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, _T("\r\nhttps://gitee.com/zhongyang219/TrafficMonitor")));
     m_tool_tip.AddTool(&m_openhardwaremonitor_link, m_openhardwaremonitor_link.GetURL());
     m_tool_tip.AddTool(&m_tinyxml2_link, m_tinyxml2_link.GetURL());
+    for (auto* link : { &m_fork_maintainer_link, &m_fork_contributors_link, &m_fork_issues_link })
+        m_tool_tip.AddTool(link, link->GetURL());
     m_tool_tip.AddTool(&m_musicplayer2_link, CCommon::LoadText(IDS_MUSICPLAYER2_DESCRIPTION) + _T("\r\n") + m_musicplayer2_link.GetURL());
     m_tool_tip.AddTool(&m_simplenotepad_link, CCommon::LoadText(IDS_SIMPLENOTEPAD_DESCRIPTION) + _T("\r\n") + m_simplenotepad_link.GetURL());
 

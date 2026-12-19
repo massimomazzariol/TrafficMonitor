@@ -26,6 +26,9 @@ protected:
     CLinkStatic m_tinyxml2_link;
     CLinkStatic m_musicplayer2_link;
     CLinkStatic m_simplenotepad_link;
+    CLinkStatic m_fork_maintainer_link;
+    CLinkStatic m_fork_contributors_link;
+    CLinkStatic m_fork_issues_link;
 
     CBitmap m_about_pic;
 

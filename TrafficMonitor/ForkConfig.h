@@ -3,7 +3,8 @@
 //which internet services it contacts, and the timings it adds.
 
 //"owner/repository" on GitHub. Change it here and every URL below follows.
-#define FORK_GITHUB_REPOSITORY L"massimomazzariol/TrafficMonitor"
+#define FORK_GITHUB_OWNER L"massimomazzariol"
+#define FORK_GITHUB_REPOSITORY FORK_GITHUB_OWNER L"/TrafficMonitor"
 #define FORK_GITHUB_BRANCH L"master"
 
 namespace ForkConfig
@@ -12,6 +13,12 @@ namespace ForkConfig
 
     //Repository page (About dialog)
     constexpr wchar_t GITHUB_REPO_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY;
+
+    //About dialog: who maintains the fork, the people credited in the README, where to report bugs
+    constexpr wchar_t MAINTAINER_NAME[] = L"Massimo Mazzariol";
+    constexpr wchar_t MAINTAINER_URL[] = L"https://github.com/" FORK_GITHUB_OWNER;
+    constexpr wchar_t CONTRIBUTORS_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"#contributors";
+    constexpr wchar_t ISSUES_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"/issues";
 
     //Help menu: FAQ (English, kept in the fork) and the change log (the fork's release notes)
     constexpr wchar_t FAQ_URL[] = L"https://github.com/" FORK_GITHUB_REPOSITORY L"/blob/" FORK_GITHUB_BRANCH L"/Help_en-us.md";
