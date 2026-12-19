@@ -55,13 +55,7 @@ bool CAboutDlg::InitializeControls()
         { CtrlTextInfo::L3, IDC_STATIC_DONATE },
         { CtrlTextInfo::L2, IDC_STATIC_ACKNOWLEDGEMENT }
         });
-    //Fork row: the name goes in before the widths are measured
     SetDlgItemText(IDC_FORK_MAINTAINER_LINK, theApp.m_str_table.LoadTextFormat(L"TXT_ABOUT_FORK_BY", { ForkConfig::MAINTAINER_NAME }).c_str());
-    RepositionTextBasedControls({
-        { CtrlTextInfo::L4, IDC_FORK_MAINTAINER_LINK },
-        { CtrlTextInfo::L3, IDC_FORK_CONTRIBUTORS_LINK },
-        { CtrlTextInfo::L2, IDC_FORK_ISSUES_LINK }
-        });
     return true;
 }
 
