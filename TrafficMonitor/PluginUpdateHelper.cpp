@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ForkConfig.h"
 #include "PluginUpdateHelper.h"
 #include "Common.h"
 #include "TrafficMonitor.h"
@@ -92,10 +93,10 @@ bool CPluginUpdateHelper::CheckForUpdate()
     std::wstring url;
     //更新源为Gitee
     if (theApp.m_general_data.update_source == 1)
-        url = L"https://gitee.com/zhongyang219/TrafficMonitorPlugins/raw/main/plugins_version.xml";
+        url = UpstreamLinks::PLUGIN_VERSIONS_GITEE;
     //更新源为Github
     else
-        url = L"https://raw.githubusercontent.com/zhongyang219/TrafficMonitorPlugins/main/plugins_version.xml";
+        url = UpstreamLinks::PLUGIN_VERSIONS_GITHUB;
 
     //获取url内容
     std::string version_info;

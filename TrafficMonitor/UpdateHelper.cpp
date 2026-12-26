@@ -53,12 +53,6 @@ bool CUpdateHelper::CheckForUpdate()
             version_info = str_version_info;
         }
     }
-    //使用Gitee更新源
-    else
-    {
-        if (!CCommon::GetURL(L"https://gitee.com/zhongyang219/TrafficMonitor/raw/master/version_utf8.info", version_info, true))     //获取版本信息
-            return false;
-    }
 
     ParseUpdateInfo(version_info);
 

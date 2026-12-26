@@ -1352,9 +1352,9 @@ void CTrafficMonitorApp::OnHelp()
     // TODO: 在此添加命令处理程序代码
     CString help_url;
     if (m_str_table.IsSimplifiedChinese())
-        help_url = _T("https://github.com/zhongyang219/TrafficMonitor/wiki");
+        help_url = UpstreamLinks::WIKI_ZH;
     else
-        help_url = _T("https://github.com/zhongyang219/TrafficMonitor/wiki/Home_en");
+        help_url = UpstreamLinks::WIKI_EN;
     ShellExecute(NULL, _T("open"), help_url, NULL, NULL, SW_SHOW);
 }
 

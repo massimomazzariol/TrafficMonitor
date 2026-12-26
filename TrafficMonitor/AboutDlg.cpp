@@ -79,17 +79,17 @@ BOOL CAboutDlg::OnInitDialog()
     // TODO:  在此添加额外的初始化
     SetRememberDlgSize(false);
 
-    m_mail.SetURL(_T("mailto:zhongyang219@hotmail.com"));   //设置超链接
+    m_mail.SetURL(UpstreamLinks::AUTHOR_MAIL);   //设置超链接
     //m_check_update.SetURL(_T("http://pan.baidu.com/s/1c1LkPQ4"));
     m_github.SetURL(ForkConfig::GITHUB_REPO_URL);
-    m_gitee.SetURL(_T("https://gitee.com/zhongyang219/TrafficMonitor"));
+    m_gitee.SetURL(UpstreamLinks::GITEE_REPO);
     m_acknowledgement.SetLinkIsURL(false);
     m_license.SetLinkIsURL(false);
 
-    m_openhardwaremonitor_link.SetURL(_T("https://github.com/LibreHardwareMonitor/LibreHardwareMonitor"));
-    m_tinyxml2_link.SetURL(_T("https://github.com/leethomason/tinyxml2"));
-    m_musicplayer2_link.SetURL(_T("https://github.com/zhongyang219/MusicPlayer2"));
-    m_simplenotepad_link.SetURL(_T("https://github.com/zhongyang219/SimpleNotePad"));
+    m_openhardwaremonitor_link.SetURL(UpstreamLinks::LIBREHARDWAREMONITOR);
+    m_tinyxml2_link.SetURL(UpstreamLinks::TINYXML2);
+    m_musicplayer2_link.SetURL(UpstreamLinks::MUSICPLAYER2);
+    m_simplenotepad_link.SetURL(UpstreamLinks::SIMPLENOTEPAD);
     for (auto* link : { &m_fork_maintainer_link, &m_fork_contributors_link, &m_fork_issues_link })
         link->SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_fork_maintainer_link.SetURL(ForkConfig::MAINTAINER_URL);
@@ -138,10 +138,10 @@ BOOL CAboutDlg::OnInitDialog()
     SetDlgItemText(IDC_STATIC_COPYRIGHT, temp_str);
 
     m_tool_tip.Create(this, TTS_ALWAYSTIP | TTS_NOPREFIX);
-    m_tool_tip.AddTool(&m_mail, CCommon::LoadText(IDS_SEND_EMAIL_TO_ATHOUR, _T("\r\nmailto:zhongyang219@hotmail.com")));
+    m_tool_tip.AddTool(&m_mail, CCommon::LoadText(IDS_SEND_EMAIL_TO_ATHOUR, (CString(_T("\r\n")) + UpstreamLinks::AUTHOR_MAIL).GetString()));
     //m_tool_tip.AddTool(&m_check_update, _T("到百度网盘链接查看是否有更新\r\nhttp://pan.baidu.com/s/1c1LkPQ4"));
     m_tool_tip.AddTool(&m_github, CCommon::LoadText(IDS_GOTO_GITHUB, (CString(_T("\r\n")) + ForkConfig::GITHUB_REPO_URL).GetString()));
-    m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, _T("\r\nhttps://gitee.com/zhongyang219/TrafficMonitor")));
+    m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, (CString(_T("\r\n")) + UpstreamLinks::GITEE_REPO).GetString()));
     m_tool_tip.AddTool(&m_openhardwaremonitor_link, m_openhardwaremonitor_link.GetURL());
     m_tool_tip.AddTool(&m_tinyxml2_link, m_tinyxml2_link.GetURL());
     for (auto* link : { &m_fork_maintainer_link, &m_fork_contributors_link, &m_fork_issues_link })
@@ -164,8 +164,9 @@ BOOL CAboutDlg::OnInitDialog()
     if (!translator_url.empty())     //显示翻译者的信息
     {
         //如果url中包含“@”但是前面没有“mailto:”，则在前面加上“mailto:”
-        if (translator_url.find(L'@') != std::wstring::npos && (translator_url.size() < 7 || translator_url.substr(0, 7) != L"mailto:"))
-            translator_url = L"mailto:" + translator_url;
+        const std::wstring mailto{ ForkConfig::MAILTO_SCHEME };
+        if (translator_url.find(L'@') != std::wstring::npos && translator_url.compare(0, mailto.size(), mailto) != 0)
+            translator_url = mailto + translator_url;
         m_translator_static.SetURL(translator_url.c_str());
         CString str_tool_tip = CCommon::LoadText(IDS_CONTACT_TRANSLATOR);
         str_tool_tip += _T("\r\n");
