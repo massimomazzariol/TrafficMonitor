@@ -2,7 +2,7 @@
 
 Upstream ([zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)) has many open pull requests that were never merged. This fork reviews them one by one. Each PR is compared with the fork's own code: when the fork already does it better, the fork keeps its version.
 
-Last review: December 2026, 36 open PRs.
+Last review: 26 December 2026.
 
 ## Taken as is
 
@@ -19,6 +19,11 @@ Last review: December 2026, 36 open PRs.
 | [#2460](https://github.com/zhongyang219/TrafficMonitor/pull/2460) | [CandyTek](https://github.com/CandyTek) | New: "committed memory" as a memory display mode (the fork added the text to all 18 languages) |
 | [#2395](https://github.com/zhongyang219/TrafficMonitor/pull/2395) | [kino516](https://github.com/kino516) | On battery, GPU sensors are paused so a laptop's dedicated GPU can power down. GPU usage still comes from Windows counters. Its GitHub Actions workflow was left out |
 | [#2462](https://github.com/zhongyang219/TrafficMonitor/pull/2462) | [LDQONJ](https://github.com/LDQONJ) | The taskbar window goes back to the right place after a monitor switch, a resolution change or a display scaling change, on Windows 10 and 11 (before: it stayed where it was until you pressed OK in the options) |
+| [#2476](https://github.com/zhongyang219/TrafficMonitor/pull/2476) | [ff66ccff](https://github.com/ff66ccff) | config.ini is written to a temporary file and then swapped in, so a crash or forced restart while saving no longer leaves it empty or cut short |
+| [#2464](https://github.com/zhongyang219/TrafficMonitor/pull/2464) | [eric1932](https://github.com/eric1932) | Windows shutdown could be blocked, and settings and traffic history are now saved when the session really ends |
+| [#2472](https://github.com/zhongyang219/TrafficMonitor/pull/2472) | [ff66ccff](https://github.com/ff66ccff) | Crash when a tooltip is longer than the 1024 characters MFC accepts (this fork adds many lines to the tooltip) |
+| [#2471](https://github.com/zhongyang219/TrafficMonitor/pull/2471) | [ff66ccff](https://github.com/ff66ccff) | The taskbar window disappeared when a plugin item that no longer exists was still selected |
+| [#2473](https://github.com/zhongyang219/TrafficMonitor/pull/2473) | [ff66ccff](https://github.com/ff66ccff) | Text was cut off in the taskbar window with larger fonts. Nothing changes at the default size |
 
 ## Taken with changes
 
@@ -42,9 +47,15 @@ Last review: December 2026, 36 open PRs.
 | [#2436](https://github.com/zhongyang219/TrafficMonitor/pull/2436), [#2421](https://github.com/zhongyang219/TrafficMonitor/pull/2421), [#2408](https://github.com/zhongyang219/TrafficMonitor/pull/2408) | Taskbar on the left or right side of the screen: Windows 11 only allows it with third-party tools, they conflict with #2462, and it cannot be tested here |
 | [#2387](https://github.com/zhongyang219/TrafficMonitor/pull/2387) | Reserve taskbar space next to the tray: +1,921 lines in 22 files, too large for what it does |
 | [#2454](https://github.com/zhongyang219/TrafficMonitor/pull/2454) | Same idea as #2387, still a draft |
+| [#2465](https://github.com/zhongyang219/TrafficMonitor/pull/2465) | Not a pull request for this project: 390 files from another fork, already closed |
 
 ## On hold
 
 - **Multiple monitors:** better monitor picker for the taskbar window (#2445), taskbar window on every monitor (#2400, #2442). Useful only with more than one monitor.
 - **Decimal places** for network speed (#2342): it also turns KB values from 1 to 2 decimals by default and does not widen the taskbar window, so long values get cut off. Needs rework first.
+- **Width estimates** for memory and CPU frequency ([#2474](https://github.com/zhongyang219/TrafficMonitor/pull/2474)): conflicts with the committed memory display (#2460). Needs a manual merge.
+- **Windows 11 taskbar position** when the tray windows are empty or recreated ([#2475](https://github.com/zhongyang219/TrafficMonitor/pull/2475)): overlaps with #2462, already taken. To compare with it first.
+- **Network speed read per connection** ([#2467](https://github.com/zhongyang219/TrafficMonitor/pull/2467)): conflicts with the sleep/resume fix (#2441) and turns off the check that notices when the selected connection changes.
+- **Direct2D fixes** ([#2468](https://github.com/zhongyang219/TrafficMonitor/pull/2468), [#2469](https://github.com/zhongyang219/TrafficMonitor/pull/2469)): only for the Direct2D drawing mode, which this fork cannot test here.
+- **Dashed box without graphs** ([#2470](https://github.com/zhongyang219/TrafficMonitor/pull/2470)): small feature, no request for it in this fork yet.
 - **Network latency (ping)** (#2431): by default it pings a Chinese DNS server (223.5.5.5) every 15 seconds. It would need to be off by default with a neutral target.
