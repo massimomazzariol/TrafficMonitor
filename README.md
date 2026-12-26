@@ -26,6 +26,12 @@ I use TrafficMonitor every day, and upstream has left a few problems open for mo
 
 ## How to install
 
+| Way | Best for | PawnIO driver and VC++ runtime |
+|---|---|---|
+| [winget](#quick-install-winget) | Most people: one command, and `winget upgrade` later | Installed for you |
+| [MSI](#manual-install-msi-or-zip) | No winget, or you prefer a classic installer | Install PawnIO yourself. Setup checks the runtime |
+| [ZIP](#portable-zip) | A portable copy | Install both yourself |
+
 ### Quick install (winget)
 
 Open a terminal and run:
@@ -40,7 +46,7 @@ One command installs TrafficMonitor in `C:\Program Files\TrafficMonitor`, plus w
 
 ### Manual install (MSI or ZIP)
 
-Every [release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest) has two downloads:
+Download from the [latest release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest):
 
 | File | What it is |
 |---|---|
@@ -50,7 +56,7 @@ Every [release](https://github.com/massimomazzariol/TrafficMonitor/releases/late
 With the MSI:
 
 1. **Install PawnIO**, the signed driver that reads the hardware sensors: `winget install namazso.PawnIO`, or the installer from [pawnio.eu](https://pawnio.eu). Without PawnIO, network, CPU and RAM usage still work, but temperatures stay empty.
-2. **Run the MSI.** It is not code-signed, so Windows may show "Windows protected your PC": click *More info* → *Run anyway*. If the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) is missing, setup says so and stops.
+2. **Download and run the MSI.** It is not code-signed, so Windows may show "Windows protected your PC": click *More info* → *Run anyway*. If the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) is missing, setup says so and stops.
 
 ### First start
 
@@ -97,9 +103,9 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 
 ## Contributors
 
-This fork also ships fixes and features that people sent to upstream as pull requests and that were never merged there. Thank you all:
+This fork also ships fixes and features that people sent to upstream as pull requests and that were never merged there. Each one goes in with its author as `Co-authored-by` on the commit, so GitHub credits them too. Thank you all:
 
-<p>
+<p align="center">
   <a href="https://github.com/zh0122" title="zh0122"><img src="https://github.com/zh0122.png?size=96" width="56" height="56" alt="zh0122"></a>
   <a href="https://github.com/LDQONJ" title="LDQONJ"><img src="https://github.com/LDQONJ.png?size=96" width="56" height="56" alt="LDQONJ"></a>
   <a href="https://github.com/DattattaD" title="DattattaD"><img src="https://github.com/DattattaD.png?size=96" width="56" height="56" alt="DattattaD"></a>
@@ -133,6 +139,8 @@ This fork also ships fixes and features that people sent to upstream as pull req
 
 Which pull requests went in, which did not, and why: [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
 
+Found a bug or want something changed? [Open an issue](https://github.com/massimomazzariol/TrafficMonitor/issues) here. Fixes that belong in a library go back to it: the AMD crash fix was sent to LibreHardwareMonitor as [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722).
+
 ## Privacy
 
 TrafficMonitor has no telemetry and no account. It connects to the internet only in these cases:
@@ -141,9 +149,11 @@ TrafficMonitor has no telemetry and no account. It connects to the internet only
 |---|---|---|
 | Update check (at start, can be turned off in Options → General settings, and from the menu) | `raw.githubusercontent.com` / `github.com`, this repository | A normal web request, nothing else |
 | You open **Network info** (public IP row) | [ipify](https://www.ipify.org/) (`api.ipify.org`), and only if that fails, [Cloudflare](https://www.cloudflare.com/privacypolicy/) (`1.1.1.1`) | A normal web request: the service sees your IP address, which is what it sends back |
-| Together with the update check, only if plugins are installed | Upstream plugin list on GitHub | A normal web request |
+| Together with the update check, only if plugins are installed | The upstream plugin list, `raw.githubusercontent.com/zhongyang219/TrafficMonitorPlugins` | A normal web request |
 
 Every request goes straight from your PC to that service. The maintainer of this fork receives nothing.
+
+If TrafficMonitor crashes, it writes a crash file (`.dmp`) to your temp folder and shows where it is. The file stays on your PC: nothing is uploaded.
 
 ## Build
 
@@ -161,6 +171,9 @@ The MSI needs the [WiX Toolset](https://wixtoolset.org) (built with WiX 7). Afte
 
 ## Credits and license
 
-All credit for TrafficMonitor goes to [zhongyang219](https://github.com/zhongyang219) and its contributors. Hardware monitoring is provided by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) and [PawnIO](https://pawnio.eu).
+- **TrafficMonitor** is by [zhongyang219](https://github.com/zhongyang219) and its contributors: all credit for the app goes to them.
+- **Hardware sensors:** [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) and the signed [PawnIO](https://pawnio.eu) driver by [namazso](https://github.com/namazso).
+- **Fixes from upstream pull requests:** the people in [Contributors](#contributors).
+- **This fork** is maintained by [Massimo Mazzariol](https://github.com/massimomazzariol).
 
-Same license as upstream: [Anti 996 License](./LICENSE).
+Same license as upstream: [Anti 996 License](./LICENSE). LibreHardwareMonitor is under the [MPL 2.0](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/LICENSE).
