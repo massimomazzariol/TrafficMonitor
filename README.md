@@ -13,9 +13,16 @@
 
 <p align="center"><b>The Windows taskbar monitor, without the antivirus alerts.</b></p>
 
+<p align="center"><img src="./Screenshots/fork/taskbar.png" alt="TrafficMonitor in the Windows taskbar: CPU, GPU, memory and disk usage, CPU, GPU, RAM and disk temperatures, upload and download speed"></p>
+
 A personal fork of [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor), the Windows taskbar monitor for network speed, CPU, RAM, GPU and temperatures.
 
 I use TrafficMonitor every day, and upstream has left a few problems open for months. This fork fixes them and adds what I was missing. Everything else works the same as the original. The original upstream documentation (features, skins, plugins) is in [README_en-us.md](./README_en-us.md).
+
+- **No Windows Defender alerts:** the signed PawnIO driver replaces WinRing0
+- **Temperatures that make sense:** correct Intel CPU average, the right GPU on laptops and multi-GPU PCs, and RAM temperature
+- **Fewer crashes:** fixes for AMD GPUs, network adapters, sleep/resume and settings lost on a forced restart
+- **Ready to use:** one `winget` command or an MSI, and the taskbar above is the default layout
 
 ## How to install
 
@@ -47,10 +54,9 @@ With the MSI:
 
 ### First start
 
-1. **Start TrafficMonitor** from the Start menu and accept the administrator prompt (it needs it to read the sensors).
-2. **Turn on temperatures:** right-click the tray icon → *Options...* → *General Settings* → *Hardware Monitoring*: tick **CPU**, **GPU**, **Hard disk** and **Main board** (Main board also turns on RAM temperature).
-3. **Show them in the taskbar:** right-click the taskbar window → *Display Settings...* and tick the items you want, for example *CPU Temperature* or *RAM Temperature*.
-4. **Start with Windows** (optional): *Options...* → *General Settings* → tick *Auto run when Windows starts*.
+1. **Start TrafficMonitor** from the Start menu and accept the administrator prompt (it needs it to read the sensors). On a new install the taskbar shows the layout in the picture above, with the colors following the Windows light or dark theme.
+2. **Start with Windows** (optional): right-click the tray icon → *Options...* → *General Settings* → tick *Auto run when Windows starts*.
+3. **Change what is shown** (optional): right-click the taskbar window → *Display Settings...*. Temperatures need *Options...* → *General Settings* → *Hardware Monitoring* (**Main board** also turns on RAM temperature).
 
 RAM temperature needs modules with a thermal sensor: almost every DDR5 module has one, only some DDR4 modules do.
 
@@ -85,6 +91,7 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 | **New: RAM temperature.** Shows the hottest DIMM, read from the SPD thermal sensor on DDR4/DDR5 modules | Not available |
 | **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
 | **No crash on AMD GPUs after a driver reset.** When a game crashes, the AMD driver can drop the memory block LibreHardwareMonitor reads the GPU sensors from, and reading it killed TrafficMonitor. The bundled library has the fix, which falls back to the other AMD sensor API | Sent upstream: [LibreHardwareMonitor#2721](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues/2721), fix in [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722) |
+| **Ready-made layout on a new install.** The taskbar starts with usage, temperatures and network speed, one color per item. Existing settings are never touched | Fork only |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP, with Cloudflare as fallback where ipify is unreachable | Fork only |
 
@@ -148,7 +155,9 @@ MSBuild TrafficMonitor.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformT
 
 The output goes to `Bin\x64\Release\`.
 
-The MSI needs the [WiX Toolset](https://wixtoolset.org) (5 or later). After the Release build, run `installer\build-msi.ps1`: it reads the version from `TrafficMonitor\stdafx.h` and writes `Bin\TrafficMonitor_V<version>_x64.msi`.
+`OpenHardwareMonitorApi\LibreHardwareMonitorLib.dll` is LibreHardwareMonitorLib 0.9.6 with the AMD crash fix from [LibreHardwareMonitor#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722) applied, built for net472 x64. Once that fix is in an official release, the stock DLL replaces it.
+
+The MSI needs the [WiX Toolset](https://wixtoolset.org) (built with WiX 7). After the Release build, run `installer\build-msi.ps1`: it reads the version from `TrafficMonitor\stdafx.h` and writes `Bin\TrafficMonitor_V<version>_x64.msi`.
 
 ## Credits and license
 
