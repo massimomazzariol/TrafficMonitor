@@ -143,8 +143,8 @@ protected:
     std::atomic<bool> m_resume_reinitialize{ false };
     std::atomic<bool> m_resume_adapter_operational{ false };
     unsigned int m_resume_retry_count{};
-    bool m_monitor_data_required{ false };          //线程中需要获取监控数据标志，当需要获取监控数据时置为true，获取到一次监控数据时置为false
-    bool m_is_thread_exit{ false }; //线程退出标志
+    std::atomic<bool> m_monitor_data_required{ false };          //线程中需要获取监控数据标志，当需要获取监控数据时置为true，获取到一次监控数据时置为false
+    std::atomic<bool> m_is_thread_exit{ false }; //线程退出标志
     CEvent m_threadExitEvent;       //用于通知主线程工作线程已退出
 public:
     void ExitMonitorThread();       //停止监控线程

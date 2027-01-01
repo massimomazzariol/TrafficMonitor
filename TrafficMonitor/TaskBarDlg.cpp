@@ -823,10 +823,13 @@ void CTaskBarDlg::CalculateWindowSize()
     //显示项目的宽度
     std::map<CommonDisplayItem, ItemWidth> item_widths;
 
-    m_pDC->SelectObject(&m_font);
+    //Fork: a DC of our own for measuring, released at the end (GetDC's temporary CDC must not be kept in a member)
+    CClientDC client_dc(this);
+    CDC* pDC{ &client_dc };
+    CFont* old_font{ pDC->SelectObject(&m_font) };
     //保留原来的最小高度，字体较大时按实际行高扩展
     TEXTMETRIC metrics{};
-    m_pDC->GetTextMetrics(&metrics);
+    pDC->GetTextMetrics(&metrics);
     const int min_height = DPI(32);
     const int line_height = max(min_height / 2, static_cast<int>(metrics.tmHeight));
     const int double_line_height = max(min_height, 2 * line_height);
@@ -847,25 +850,26 @@ void CTaskBarDlg::CalculateWindowSize()
                 if (plugin->IsCustomDraw())
                 {
                     label_width = 0;
-                    value_width = theApp.m_plugins.GetItemWidth(plugin, m_pDC);
+                    value_width = theApp.m_plugins.GetItemWidth(plugin, pDC);
                 }
                 else
                 {
                     CString lable_text = theApp.m_taskbar_data.disp_str.GetConst(plugin).c_str();
-                    label_width = m_pDC->GetTextExtent(lable_text).cx;
-                    value_width = m_pDC->GetTextExtent(plugin->GetItemValueSampleText()).cx;
+                    label_width = pDC->GetTextExtent(lable_text).cx;
+                    value_width = pDC->GetTextExtent(plugin->GetItemValueSampleText()).cx;
                 }
             }
         }
         else
         {
             //标签宽度
-            item_widths[*iter].label_width = m_pDC->GetTextExtent(theApp.m_taskbar_data.disp_str.GetConst(*iter).c_str()).cx;
+            item_widths[*iter].label_width = pDC->GetTextExtent(theApp.m_taskbar_data.disp_str.GetConst(*iter).c_str()).cx;
             //数值宽度
             CString sample_str = iter->GetItemValueSampleText(false);
-            item_widths[*iter].value_width = m_pDC->GetTextExtent(sample_str).cx;
+            item_widths[*iter].value_width = pDC->GetTextExtent(sample_str).cx;
         }
     }
+    pDC->SelectObject(old_font);       //m_font can be recreated later: it must not stay selected in the DC
 
     auto item_order{ theApp.m_taskbar_data.item_order.GetAllDisplayItemsWithOrder() };
     for (const auto& item : item_order)
@@ -1077,8 +1081,6 @@ BOOL CTaskBarDlg::OnInitDialog()
     //设置隐藏任务栏图标
     ModifyStyleEx(0, WS_EX_TOOLWINDOW);
 
-    m_pDC = GetDC();
-
     m_hTaskbar = FindTaskbarHandle(m_is_secondary_display); //查找任务栏的句柄
     if (!::GetWindowRect(m_hTaskbar, m_rcTaskbar))   //获得任务栏的矩形区域
         m_rcTaskbar.SetRectEmpty();
@@ -1105,7 +1107,6 @@ BOOL CTaskBarDlg::OnInitDialog()
 
     //设置字体
     SetTextFont();
-    m_pDC->SelectObject(&m_font);
 
     CheckTaskbarOnTopOrBottom();
     CalculateWindowSize();
@@ -1310,7 +1311,7 @@ void CTaskBarDlg::OnLButtonDblClk(UINT nFlags, CPoint point)
         ShellExecuteW(NULL, _T("open"), (theApp.m_system_dir + L"\\Taskmgr.exe").c_str(), NULL, NULL, SW_NORMAL);       //打开任务管理器
         break;
     case DoubleClickAction::SEPCIFIC_APP:
-        ShellExecuteW(NULL, _T("open"), (theApp.m_taskbar_data.double_click_exe).c_str(), NULL, NULL, SW_NORMAL);   //打开指定程序，默认任务管理器
+        CCommon::RunUnelevated(theApp.m_taskbar_data.double_click_exe);
         break;
     default:
         break;

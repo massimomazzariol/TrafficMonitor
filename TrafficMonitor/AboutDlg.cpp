@@ -80,7 +80,6 @@ BOOL CAboutDlg::OnInitDialog()
     SetRememberDlgSize(false);
 
     m_mail.SetURL(UpstreamLinks::AUTHOR_MAIL);   //设置超链接
-    //m_check_update.SetURL(_T("http://pan.baidu.com/s/1c1LkPQ4"));
     m_github.SetURL(ForkConfig::GITHUB_REPO_URL);
     m_gitee.SetURL(UpstreamLinks::GITEE_REPO);
     m_acknowledgement.SetLinkIsURL(false);
@@ -139,7 +138,6 @@ BOOL CAboutDlg::OnInitDialog()
 
     m_tool_tip.Create(this, TTS_ALWAYSTIP | TTS_NOPREFIX);
     m_tool_tip.AddTool(&m_mail, CCommon::LoadText(IDS_SEND_EMAIL_TO_ATHOUR, (CString(_T("\r\n")) + UpstreamLinks::AUTHOR_MAIL).GetString()));
-    //m_tool_tip.AddTool(&m_check_update, _T("到百度网盘链接查看是否有更新\r\nhttp://pan.baidu.com/s/1c1LkPQ4"));
     m_tool_tip.AddTool(&m_github, CCommon::LoadText(IDS_GOTO_GITHUB, (CString(_T("\r\n")) + ForkConfig::GITHUB_REPO_URL).GetString()));
     m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, (CString(_T("\r\n")) + UpstreamLinks::GITEE_REPO).GetString()));
     m_tool_tip.AddTool(&m_openhardwaremonitor_link, m_openhardwaremonitor_link.GetURL());

@@ -4,6 +4,7 @@
 #include "AdapterCommon.h"
 #include "BaseDialog.h"
 #include "ListCtrlEx.h"
+#include <memory>
 
 // CNetworkInfoDlg 对话框
 
@@ -35,17 +36,17 @@ protected:
     CString m_selected_string;
     CFont m_font_bold;		//默认字体的粗体
 
-    CWinThread* m_pGetIPThread;			//获取外网IP的线程
-    bool m_ip_acquired{ false };        //如果已获取外网ip地址，则为true
+    //Fork: public IP lookup (double-click on an IP row). A worker thread fills this and posts WM_PUBLIC_IP_ACQUIRED;
+    //it only shares this object, never the dialog, so closing the dialog first is safe. Null while no lookup runs.
+    static constexpr int IPV4_ROW{ 14 };
+    static constexpr int IPV6_ROW{ 15 };
+    struct PublicIp { wstring ipv4, ipv6; };
+    std::shared_ptr<PublicIp> m_public_ip;
 
-    //void GetIPAddress();	//获取IP地址
     void ShowInfo();
     void GetProgramElapsedTime();
     MIB_IFROW& GetConnectIfTable(int connection_index);    //获取当前选择的网络连接的MIB_IFROW对象。connection_index为m_connections中的索引
     NetWorkConection GetConnection(int connection_index); //获取当前选择的网络连接的NetWorkConection对象。connection_index为m_connections中的索引
-
-    //获取外网IP的线程函数
-    static UINT GetInternetIPThreadFunc(LPVOID lpParam);
 
     virtual CString GetDialogName() const override;
 
@@ -57,11 +58,11 @@ protected:
 public:
     afx_msg void OnCopyText();
     afx_msg void OnNMRClickInfoList1(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnClose();
     afx_msg void OnBnClickedPreviousButton();
     afx_msg void OnBnClickedNextButton();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnTimer(UINT_PTR nIDEvent);
     afx_msg BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
     afx_msg void OnNMDblclkInfoList1(NMHDR* pNMHDR, LRESULT* pResult);
+    afx_msg LRESULT OnPublicIpAcquired(WPARAM wParam, LPARAM lParam);
 };

@@ -1771,8 +1771,17 @@ void CTrafficMonitorDlg::ExitMonitorThread()
     // 通知线程退出
     m_is_thread_exit = true;
 
-    // 等待线程退出
-    ::WaitForSingleObject(m_threadExitEvent.m_hObject, 1000);
+    //Fork: wait for the thread (a hardware read can take over a second), but keep answering the SendMessage
+    //it may be blocked in (OnMonitorInfoUpdated returns at once now), so the two threads cannot wait on each other
+    const ULONGLONG deadline{ GetTickCount64() + ForkConfig::MONITOR_THREAD_EXIT_TIMEOUT_MS };
+    HANDLE exit_event{ m_threadExitEvent.m_hObject };
+    for (ULONGLONG now{ GetTickCount64() }; now < deadline; now = GetTickCount64())
+    {
+        if (::MsgWaitForMultipleObjects(1, &exit_event, FALSE, static_cast<DWORD>(deadline - now), QS_SENDMESSAGE) != WAIT_OBJECT_0 + 1)
+            break;      //the thread has exited, or the time is up
+        MSG msg;
+        ::PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE);      //delivers the pending sent messages
+    }
 }
 
 
@@ -2880,7 +2889,7 @@ void CTrafficMonitorDlg::OnLButtonDblClk(UINT nFlags, CPoint point)
         ShellExecuteW(NULL, _T("open"), (theApp.m_system_dir + L"\\Taskmgr.exe").c_str(), NULL, NULL, SW_NORMAL);       //打开任务管理器
         break;
     case DoubleClickAction::SEPCIFIC_APP:
-        ShellExecuteW(NULL, _T("open"), (theApp.m_main_wnd_data.double_click_exe).c_str(), NULL, NULL, SW_NORMAL);  //打开指定程序，默认任务管理器
+        CCommon::RunUnelevated(theApp.m_main_wnd_data.double_click_exe);
         break;
     case DoubleClickAction::CHANGE_SKIN:
         OnChangeSkin();             //双击后弹出“更换皮肤”对话框
@@ -3090,6 +3099,8 @@ afx_msg LRESULT CTrafficMonitorDlg::OnTaskbarWndClosed(WPARAM wParam, LPARAM lPa
 
 afx_msg LRESULT CTrafficMonitorDlg::OnMonitorInfoUpdated(WPARAM wParam, LPARAM lParam)
 {
+    if (m_is_thread_exit)       //Fork: the window is closing (see ExitMonitorThread)
+        return 0;
     Invalidate(FALSE);      //刷新窗口信息
 
     //更新鼠标提示

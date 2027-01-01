@@ -14,44 +14,34 @@ CUpdateHelper::~CUpdateHelper()
 {
 }
 
-void CUpdateHelper::SetUpdateSource(UpdateSource update_source)
-{
-    m_update_source = update_source;
-}
-
 bool CUpdateHelper::CheckForUpdate()
 {
+    //Fork: releases live only on the fork's GitHub repository
     wstring version_info;
-    //Fork: releases live only on the fork's GitHub repository, so the Gitee source is ignored
-    m_update_source = UpdateSource::GitHubSource;
-    //使用GitHub更新源
-    if (m_update_source == UpdateSource::GitHubSource)
+    if (CCommon::GetURL(ForkConfig::UPDATE_INFO_URL, version_info, true))     //获取版本信息
     {
-        if (CCommon::GetURL(ForkConfig::UPDATE_INFO_URL, version_info, true))     //获取版本信息
-        {
-            m_row_data = true;
-        }
-        else if (CCommon::GetURL(ForkConfig::UPDATE_INFO_FALLBACK_URL, version_info, true))      //获取版本信息
-        {
-            m_row_data = false;
-        }
-        else
-        {
-            return false;
-        }
+        m_row_data = true;
+    }
+    else if (CCommon::GetURL(ForkConfig::UPDATE_INFO_FALLBACK_URL, version_info, true))      //获取版本信息
+    {
+        m_row_data = false;
+    }
+    else
+    {
+        return false;
+    }
 
-        if (!m_row_data)
-        {
-            size_t index = version_info.find(L"﻿&lt;version&gt;");
-            if (index != std::wstring::npos)
-                version_info = version_info.substr(index);
+    if (!m_row_data)
+    {
+        size_t index = version_info.find(L"﻿&lt;version&gt;");
+        if (index != std::wstring::npos)
+            version_info = version_info.substr(index);
 
-            CString str_version_info = version_info.c_str();
-            str_version_info.Replace(L"&lt;", L"<");
-            str_version_info.Replace(L"&gt;", L">");
+        CString str_version_info = version_info.c_str();
+        str_version_info.Replace(L"&lt;", L"<");
+        str_version_info.Replace(L"&gt;", L">");
 
-            version_info = str_version_info;
-        }
+        version_info = str_version_info;
     }
 
     ParseUpdateInfo(version_info);
@@ -66,20 +56,20 @@ void CUpdateHelper::ParseUpdateInfo(wstring version_info)
 
     m_version = version_xml.GetNode(L"version");
 
-    // Validate version string: must only contain digits, dots, and alphanumeric chars.
-    // An empty or malformed version string indicates a tampered/invalid manifest.
+    // Validate version string: digits and dots only (the version compare ignores anything else,
+    // so "1.86.5-beta2" would count as 1.86.52). Empty or malformed means a tampered/invalid manifest.
     if (m_version.empty())
         return;
     for (wchar_t ch : m_version)
     {
-        if (!iswalnum(ch) && ch != L'.' && ch != L'-')
+        if (!iswdigit(ch) && ch != L'.')
         {
             m_version.clear();
             return;
         }
     }
 
-    wstring str_source_tag = (m_update_source == UpdateSource::GitHubSource ? L"GitHub" : L"Gitee");
+    const wstring str_source_tag{ ForkConfig::UPDATE_INFO_SOURCE_NODE };
     wstring str_link_tag, str_link_tag_x64, str_link_tag_arm64ec;
 #ifdef WITHOUT_TEMPERATURE
     str_link_tag = L"link_without_temperature";

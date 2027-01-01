@@ -1511,6 +1511,7 @@ CTaskBarDlgDrawCommon::~CTaskBarDlgDrawCommon()
     }
 
     ResetClippedStateIfSet();
+    bool end_draw_called{ false };
     try
     {
         if (m_gdi_interop_object.HasValue())
@@ -1549,6 +1550,7 @@ CTaskBarDlgDrawCommon::~CTaskBarDlgDrawCommon()
             m_p_device_context->DrawBitmap(p_gdi_interop_bitmap.Get());
         }
         // ! 注意：保证正常时EndDraw在不起用插件时仍然可以被调用，否则会导致D2D Begin/End调用不匹配，已经是第二次出错了。
+        end_draw_called = true;
         ThrowIfFailed<CD2D1Exception>(
             m_p_device_context->EndDraw(),
             TRAFFICMONITOR_ERROR_STR("Call ID2D1RenderTarget::EndDraw() failed."));
@@ -1556,6 +1558,9 @@ CTaskBarDlgDrawCommon::~CTaskBarDlgDrawCommon()
     catch (CHResultException& ex)
     {
         LogHResultException(ex);
+        //Fork: the GDI interop part failed before EndDraw: still close the drawing (its error is already logged above)
+        if (!end_draw_called)
+            m_p_device_context->EndDraw();
     }
 }
 

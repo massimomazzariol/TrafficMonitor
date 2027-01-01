@@ -44,6 +44,7 @@ protected:
     virtual bool InitializeControls() override;
 
     void DrawPreviewIcon(CDC* pDC);
+    void LoadPreviewPicture();      //preview background for the selected icon (icons 4 and 5 use the light one)
 
     DECLARE_MESSAGE_MAP()
 public:

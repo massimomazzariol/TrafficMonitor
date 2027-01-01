@@ -90,13 +90,7 @@ int PluginVersion::GetSubVersion(size_t index) const
 bool CPluginUpdateHelper::CheckForUpdate()
 {
     m_latest_versions.clear();
-    std::wstring url;
-    //更新源为Gitee
-    if (theApp.m_general_data.update_source == 1)
-        url = UpstreamLinks::PLUGIN_VERSIONS_GITEE;
-    //更新源为Github
-    else
-        url = UpstreamLinks::PLUGIN_VERSIONS_GITHUB;
+    const std::wstring url{ UpstreamLinks::PLUGIN_VERSIONS };
 
     //获取url内容
     std::string version_info;

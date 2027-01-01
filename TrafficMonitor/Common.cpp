@@ -608,15 +608,6 @@ bool CCommon::IsFolder(const wstring& path)
     return (dwAttrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
-bool CCommon::MoveAFile(LPCTSTR exist_file, LPCTSTR new_file)
-{
-    if (!FileExist(exist_file))
-        return false;
-    //if (FileExist(new_file))      //如果目标文件已经存在，则先删除它
-    //  DeleteFile(new_file);
-    return (MoveFile(exist_file, new_file) != 0);
-}
-
 SYSTEMTIME CCommon::CompareSystemTime(SYSTEMTIME a, SYSTEMTIME b)
 {
     SYSTEMTIME result{};
@@ -692,6 +683,15 @@ wstring CCommon::GetSystemDir()
     wchar_t buff[MAX_PATH];
     GetSystemDirectory(buff, MAX_PATH);
     return wstring(buff);
+}
+
+void CCommon::RunUnelevated(const wstring& path)
+{
+    wchar_t windows_dir[MAX_PATH]{};
+    GetWindowsDirectoryW(windows_dir, MAX_PATH);
+    const wstring explorer{ wstring(windows_dir) + L"\\" + ForkConfig::EXPLORER_EXE };
+    const wstring argument{ L"\"" + path + L"\"" };
+    ShellExecuteW(NULL, L"open", explorer.c_str(), argument.c_str(), NULL, SW_NORMAL);
 }
 
 wstring CCommon::GetTemplateDir()
@@ -825,12 +825,14 @@ bool CCommon::GetURL(const wstring& url, std::string& result, const wstring& use
         {
             CString content;
             CString data;
-            while (pfile->ReadString(data))
+            while (pfile->ReadString(data) && content.GetLength() <= ForkConfig::GET_URL_MAX_CHARS)
             {
                 content += data;
             }
-            result = std::string((const char*)content.GetString());
-            succeed = true;
+            //Fork: an oversized response is refused instead of growing without limit
+            succeed = content.GetLength() <= ForkConfig::GET_URL_MAX_CHARS;
+            if (succeed)
+                result = std::string((const char*)content.GetString());
         }
         pfile->Close();
         delete pfile;
@@ -871,12 +873,11 @@ bool CCommon::GetURL(const wstring& url, wstring& result, bool utf8, const wstri
 }
 
 
-void CCommon::GetInternetIp2(wstring& ip_address, wstring& ip_location, bool ipv6)
+wstring CCommon::GetPublicIp(bool ipv6)
 {
     //Services and keys: see ForkConfig.h
     wstring raw_string;
-    ip_location.clear();
-    ip_address.clear();
+    wstring ip_address;
     if (GetURL((ipv6 ? ForkConfig::PUBLIC_IP_URL_V6 : ForkConfig::PUBLIC_IP_URL_V4), raw_string, true))
         ip_address = GetJsonValueSimple(raw_string, ForkConfig::PUBLIC_IP_JSON_KEY);
     //GetURL joins the lines, so the value ends at the first character that cannot be part of an address.
@@ -891,6 +892,7 @@ void CCommon::GetInternetIp2(wstring& ip_address, wstring& ip_location, bool ipv
             ip_address = raw_string.substr(pos, end == wstring::npos ? wstring::npos : end - pos);
         }
     }
+    return ip_address;
 }
 
 

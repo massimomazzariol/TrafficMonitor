@@ -160,12 +160,24 @@ bool CSkinFile::LoadFromXml(const wstring& file_path)
     m_skin_info = SkinInfo();
     m_layout_info = LayoutInfo();
     m_preview_info = PreviewInfo();
+    m_plugin_map.clear();       //Fork: the previous skin's plugin names must not leak into this one
     std::map<std::string, std::wstring> display_text_map;  //显示项目的文本和xml节点的映射关系。key是xml节点，value是显示文本
 
     tinyxml2::XMLDocument doc;
     if (CTinyXml2Helper::LoadXmlFile(doc, file_path.c_str()))
     {
-        CTinyXml2Helper::IterateChildNode(doc.FirstChildElement(), [&](tinyxml2::XMLElement* child) {
+        //插件名称映射
+        //Fork: read first, wherever it is in the file: the layouts below look their plugin items up in it
+        tinyxml2::XMLElement* root{ doc.FirstChildElement() };
+        tinyxml2::XMLElement* plugin_map{ root != nullptr ? root->FirstChildElement("plugin_map") : nullptr };
+        if (plugin_map != nullptr)
+        {
+            CTinyXml2Helper::IterateChildNode(plugin_map, [this](tinyxml2::XMLElement* plugin_item) {
+                m_plugin_map[CTinyXml2Helper::ElementName(plugin_item)] = CTinyXml2Helper::ElementText(plugin_item);
+            });
+        }
+
+        CTinyXml2Helper::IterateChildNode(root, [&](tinyxml2::XMLElement* child) {
             string ele_name = CTinyXml2Helper::ElementName(child);
             //读取皮肤信息
             if (ele_name == "skin")
@@ -252,15 +264,6 @@ bool CSkinFile::LoadFromXml(const wstring& file_path)
                         m_preview_info.s_pos.x = theApp.DPI(atoi(CTinyXml2Helper::ElementAttribute(ele_priview_item, "x")));
                         m_preview_info.s_pos.y = theApp.DPI(atoi(CTinyXml2Helper::ElementAttribute(ele_priview_item, "y")));
                     }
-                });
-            }
-            //插件名称映射
-            else if (ele_name == "plugin_map")
-            {
-                CTinyXml2Helper::IterateChildNode(child, [this](tinyxml2::XMLElement* plugin_item) {
-                    string ele_name = CTinyXml2Helper::ElementName(plugin_item);
-                    string ele_text = CTinyXml2Helper::ElementText(plugin_item);
-                    m_plugin_map[ele_name] = ele_text;
                 });
             }
         });

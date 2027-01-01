@@ -146,10 +146,7 @@ BOOL CSkinDlg::OnInitDialog()
 
     //设置超链接
     m_skin_course.SetURL(UpstreamLinks::SKIN_GUIDE);
-    if (theApp.m_general_data.update_source == 1)
-        m_skin_download.SetURL(UpstreamLinks::SKIN_DOWNLOAD_GITEE);
-    else
-        m_skin_download.SetURL(UpstreamLinks::SKIN_DOWNLOAD_GITHUB);
+    m_skin_download.SetURL(UpstreamLinks::SKIN_DOWNLOAD);
     m_open_skin_dir_lnk.SetLinkIsURL(false);
 
     return TRUE;  // return TRUE unless you set the focus to a control

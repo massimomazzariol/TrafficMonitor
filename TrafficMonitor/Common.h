@@ -101,8 +101,6 @@ public:
     //判断是否是文件夹
     static bool IsFolder(const wstring& path);
 
-    static bool MoveAFile(LPCTSTR exist_file, LPCTSTR new_file);
-
     //计算两个SYSTEMTIME结构时间的差（a-b，只保留时、分、秒）
     static SYSTEMTIME CompareSystemTime(SYSTEMTIME a, SYSTEMTIME b);
 
@@ -117,6 +115,10 @@ public:
 
     //获取system32文件夹的路径
     static wstring GetSystemDir();
+
+    //Fork: runs a program as the signed-in user, without TrafficMonitor's administrator rights
+    //(Explorer starts it). For paths read from the user-writable config.ini.
+    static void RunUnelevated(const wstring& path);
 
     //获取临时文件夹的路径
     static wstring GetTemplateDir();
@@ -150,7 +152,7 @@ public:
     static bool GetURL(const wstring& url, wstring& result, bool utf8 = false, const wstring& user_agent = wstring());
 
     //获取外网IP地址和IP归属地
-    static void GetInternetIp2(wstring& ip_address, wstring& ip_location, bool ipv6);
+    static wstring GetPublicIp(bool ipv6);       //Fork: empty when the lookup fails
 
     static void SetRect(CRect& rect, int x, int y, int width, int height);
 

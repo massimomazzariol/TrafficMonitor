@@ -72,8 +72,6 @@ void CTrafficMonitorApp::LoadConfig()
     //m_general_data.allow_skin_cover_font = ini.GetBool(_T("general"), _T("allow_skin_cover_font"), true);
     //m_general_data.allow_skin_cover_text = ini.GetBool(_T("general"), _T("allow_skin_cover_text"), true);
     m_general_data.show_all_interface = ini.GetBool(L"general", L"show_all_interface", false);
-    //Fork: everything (updates, plugin and skin lists) comes from GitHub; the Gitee option is hidden in the settings
-    m_general_data.update_source = static_cast<int>(CUpdateHelper::UpdateSource::GitHubSource);
     m_general_data.cpu_usage_acquire_method = static_cast<GeneralSettingData::CpuUsageAcquireMethod>(ini.GetInt(L"general", L"cpu_usage_acquire_method", GeneralSettingData::CA_PDH));
     m_general_data.monitor_time_span = ini.GetInt(L"general", L"monitor_time_span", 1000);
     if (m_general_data.monitor_time_span < MONITOR_TIME_SPAN_MIN || m_general_data.monitor_time_span > MONITOR_TIME_SPAN_MAX)
@@ -307,7 +305,6 @@ void CTrafficMonitorApp::SaveConfig()
     //ini.WriteBool(_T("general"), _T("allow_skin_cover_font"), m_general_data.allow_skin_cover_font);
     //ini.WriteBool(_T("general"), _T("allow_skin_cover_text"), m_general_data.allow_skin_cover_text);
     ini.WriteString(_T("general"), _T("language"), m_general_data.language.toConfigString());
-    ini.WriteInt(L"general", L"update_source", m_general_data.update_source);
     ini.WriteBool(L"general", L"show_all_interface", m_general_data.show_all_interface);
     ini.WriteInt(L"general", L"cpu_usage_acquire_method", m_general_data.cpu_usage_acquire_method);
     ini.WriteInt(L"general", L"monitor_time_span", m_general_data.monitor_time_span);
@@ -554,7 +551,6 @@ void CTrafficMonitorApp::CheckUpdate(bool message)
     wstring contents_en;    //更新内容（English）
     wstring contents_zh_tw; //更新内容（繁体中文）
     CUpdateHelper update_helper;
-    update_helper.SetUpdateSource(static_cast<CUpdateHelper::UpdateSource>(m_general_data.update_source));
     if (!update_helper.CheckForUpdate())
     {
         if (message)
@@ -959,7 +955,12 @@ BOOL CTrafficMonitorApp::InitInstance()
     m_config_dir = L".\\";
     m_skin_path = L".\\skins\\";
 #else
-    if (m_general_data.portable_mode)
+    //Fork: this process runs as administrator, so it must not follow a junction or symbolic link that a normal
+    //program put on %APPDATA%\TrafficMonitor (its files would land wherever the link points): the exe folder is used then
+    const wstring appdata_folder{ m_appdata_dir.substr(0, m_appdata_dir.find_last_not_of(L'\\') + 1) };
+    const DWORD appdata_attributes{ GetFileAttributesW(appdata_folder.c_str()) };
+    const bool appdata_is_link{ appdata_attributes != INVALID_FILE_ATTRIBUTES && (appdata_attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0 };
+    if (m_general_data.portable_mode || appdata_is_link)
         m_config_dir = m_module_dir;
     else
         m_config_dir = m_appdata_dir;
@@ -971,17 +972,6 @@ BOOL CTrafficMonitorApp::InitInstance()
     CopyFile((m_module_dir + ForkConfig::DEFAULT_CONFIG_FILE_NAME).c_str(), m_config_path.c_str(), TRUE);
     m_history_traffic_path = m_config_dir + L"history_traffic.dat";
     m_log_path = m_config_dir + L"error.log";
-
-    //#ifndef _DEBUG
-    //  //原来的、程序所在目录下的配置文件的路径
-    //  wstring config_path_old = m_module_dir + L"config.ini";
-    //  wstring history_traffic_path_old = m_module_dir + L"history_traffic.dat";
-    //  wstring log_path_old = m_module_dir + L"error.log";
-    //  //如果程序所在目录下含有配置文件，则将其移动到AppData对应的目录下面
-    //  CCommon::MoveAFile(config_path_old.c_str(), m_config_path.c_str());
-    //  CCommon::MoveAFile(history_traffic_path_old.c_str(), m_history_traffic_path.c_str());
-    //  CCommon::MoveAFile(log_path_old.c_str(), m_log_path.c_str());
-    //#endif // !_DEBUG
 
     LoadLanguageConfig();
 

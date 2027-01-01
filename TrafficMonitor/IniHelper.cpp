@@ -168,7 +168,7 @@ void CIniHelper::WriteBoolArray(const wchar_t * AppName, const wchar_t * KeyName
     return WriteInt(AppName, KeyName, value);
 }
 
-void CIniHelper::GetBoolArray(const wchar_t * AppName, const wchar_t * KeyName, bool * values, int size, bool default_value) const
+void CIniHelper::GetBoolArray(const wchar_t * AppName, const wchar_t * KeyName, bool * values, int size) const
 {
     int value = GetInt(AppName, KeyName, 0);
     for (int i{}; i < size; i++)

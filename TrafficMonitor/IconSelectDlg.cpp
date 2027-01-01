@@ -53,6 +53,14 @@ void CIconSelectDlg::DrawPreviewIcon(CDC* pDC)
     ::DrawIconEx(pDC->m_hDC, ICON_X, ICON_Y, theApp.m_notify_icons[GetIconSelected()], theApp.DPI(16), theApp.DPI(16), 0, NULL, DI_NORMAL);
 }
 
+void CIconSelectDlg::LoadPreviewPicture()
+{
+    const int preview_id{ (m_icon_selected == 4 || m_icon_selected == 5) ? IDB_NOTIFY_ICON_PREVIEW_LIGHT : IDB_NOTIFY_ICON_PREVIEW };
+    //the control repaints itself and then asks for the icon (OnControlRepaint)
+    m_preview_pic.SetPicture((HBITMAP)LoadImage(AfxGetInstanceHandle(),
+        MAKEINTRESOURCE(preview_id), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION));
+}
+
 
 BEGIN_MESSAGE_MAP(CIconSelectDlg, CBaseDialog)
     //ON_WM_TIMER()
@@ -74,12 +82,7 @@ BOOL CIconSelectDlg::OnInitDialog()
 
     //设置预览图大小
     m_preview_pic.SetWindowPos(nullptr, 0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT, SWP_NOZORDER | SWP_NOMOVE);
-    if (m_icon_selected == 4 || m_icon_selected == 5)
-        m_preview_pic.SetPicture((HBITMAP)LoadImage(AfxGetInstanceHandle(),
-            MAKEINTRESOURCE(IDB_NOTIFY_ICON_PREVIEW_LIGHT), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION));
-    else
-        m_preview_pic.SetPicture((HBITMAP)LoadImage(AfxGetInstanceHandle(),
-            MAKEINTRESOURCE(IDB_NOTIFY_ICON_PREVIEW), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION));
+    LoadPreviewPicture();
 
     //初始化下拉列表
     m_icon_select_combo.AddString(CCommon::LoadText(IDS_DEFAULT_ICON));
@@ -102,13 +105,7 @@ void CIconSelectDlg::OnCbnSelchangeCombo1()
 {
     // TODO: 在此添加控件通知处理程序代码
     m_icon_selected = m_icon_select_combo.GetCurSel();
-    if (m_icon_selected == 4 || m_icon_selected == 5)
-        m_preview_pic.SetPicture((HBITMAP)LoadImage(AfxGetInstanceHandle(),
-            MAKEINTRESOURCE(IDB_NOTIFY_ICON_PREVIEW_LIGHT), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION));
-    else
-        m_preview_pic.SetPicture((HBITMAP)LoadImage(AfxGetInstanceHandle(),
-            MAKEINTRESOURCE(IDB_NOTIFY_ICON_PREVIEW), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION));
-    DrawPreviewIcon(m_preview_pic.GetDC());
+    LoadPreviewPicture();
 }
 
 

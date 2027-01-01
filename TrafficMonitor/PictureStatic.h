@@ -12,7 +12,6 @@ public:
 	CPictureStatic();
 	~CPictureStatic();
 
-	void SetPicture(UINT pic_id);
 	void SetPicture(HBITMAP hBitmap);
 
 protected:

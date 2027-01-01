@@ -5,6 +5,7 @@
 #include "TrafficMonitor.h"
 #include "NetworkInfoDlg.h"
 #include "afxdialogex.h"
+#include <thread>
 
 
 // CNetworkInfoDlg 对话框
@@ -158,53 +159,6 @@ NetWorkConection CNetworkInfoDlg::GetConnection(int connection_index)
         return NetWorkConection();
 }
 
-UINT CNetworkInfoDlg::GetInternetIPThreadFunc(LPVOID lpParam)
-{
-    CCommon::SetThreadLanguage(theApp.m_general_data.language.language_id);		//设置线程语言
-    CNetworkInfoDlg* p_instance = (CNetworkInfoDlg*)lpParam;
-    wstring ip_address, ip_location;
-
-    //IPV4
-    CCommon::GetInternetIp2(ip_address, ip_location, false);			//获取外网IP地址，
-    if (!IsWindow(p_instance->GetSafeHwnd()))		//如果当前对话框已经销毁，则退出线程
-        return 0;
-    if (!ip_address.empty())
-    {
-        CString info;
-        if (ip_location.empty())
-            info = ip_address.c_str();
-        else
-            info.Format(_T("%s (%s)"), ip_address.c_str(), ip_location.c_str());
-        p_instance->m_info_list.SetItemText(14, 1, info);
-    }
-    else
-    {
-        p_instance->m_info_list.SetItemText(14, 1, CCommon::LoadText(IDS_GET_FAILED));
-    }
-
-    //IPV6
-    wstring ipv6_address, ipv6_location;
-    CCommon::GetInternetIp2(ip_address, ip_location, true);			//获取外网IP地址，
-    if (!IsWindow(p_instance->GetSafeHwnd()))		//如果当前对话框已经销毁，则退出线程
-        return 0;
-    if (!ip_address.empty())
-    {
-        CString info;
-        if (ip_location.empty())
-            info = ip_address.c_str();
-        else
-            info.Format(_T("%s (%s)"), ip_address.c_str(), ip_location.c_str());
-        p_instance->m_info_list.SetItemText(15, 1, info);
-    }
-    else
-    {
-        p_instance->m_info_list.SetItemText(15, 1, CCommon::LoadText(IDS_GET_FAILED));
-    }
-
-    p_instance->m_ip_acquired = true;
-    return 0;
-}
-
 CString CNetworkInfoDlg::GetDialogName() const
 {
     return _T("NetworkInfoDlg");
@@ -220,12 +174,12 @@ void CNetworkInfoDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CNetworkInfoDlg, CBaseDialog)
     ON_COMMAND(ID_COPY_TEXT, &CNetworkInfoDlg::OnCopyText)
     ON_NOTIFY(NM_RCLICK, IDC_INFO_LIST1, &CNetworkInfoDlg::OnNMRClickInfoList1)
-    ON_WM_CLOSE()
     ON_BN_CLICKED(IDC_PREVIOUS_BUTTON, &CNetworkInfoDlg::OnBnClickedPreviousButton)
     ON_BN_CLICKED(IDC_NEXT_BUTTON, &CNetworkInfoDlg::OnBnClickedNextButton)
     ON_WM_TIMER()
     ON_WM_MOUSEWHEEL()
     ON_NOTIFY(NM_DBLCLK, IDC_INFO_LIST1, &CNetworkInfoDlg::OnNMDblclkInfoList1)
+    ON_MESSAGE(WM_PUBLIC_IP_ACQUIRED, &CNetworkInfoDlg::OnPublicIpAcquired)
 END_MESSAGE_MAP()
 
 
@@ -267,18 +221,10 @@ BOOL CNetworkInfoDlg::OnInitDialog()
     m_info_list.InsertItem(11, CCommon::LoadText(IDS_BYTES_RECEIVED_SINCE_START));
     m_info_list.InsertItem(12, CCommon::LoadText(IDS_BYTES_SENT_SINCE_START));
     m_info_list.InsertItem(13, CCommon::LoadText(IDS_PROGRAM_ELAPSED_TIME));
-    m_info_list.InsertItem(14, CCommon::LoadText(IDS_INTERNET_IP_ADDRESS, _T(" (ipv4)")));
-    m_info_list.InsertItem(15, CCommon::LoadText(IDS_INTERNET_IP_ADDRESS, _T(" (ipv6)")));
-    //if (theApp.m_cfg_data.m_show_internet_ip)
-    //{
-    //	m_info_list.SetItemText(14, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
-    //	m_info_list.SetItemText(15, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
-    //}
-    //else
-    //{
-    m_info_list.SetItemText(14, 1, CCommon::LoadText(IDS_DOUBLE_CLICK_TO_ACQUIRE));
-    m_info_list.SetItemText(15, 1, CCommon::LoadText(IDS_DOUBLE_CLICK_TO_ACQUIRE));
-    //}
+    m_info_list.InsertItem(IPV4_ROW, CCommon::LoadText(IDS_INTERNET_IP_ADDRESS, _T(" (ipv4)")));
+    m_info_list.InsertItem(IPV6_ROW, CCommon::LoadText(IDS_INTERNET_IP_ADDRESS, _T(" (ipv6)")));
+    m_info_list.SetItemText(IPV4_ROW, 1, CCommon::LoadText(IDS_DOUBLE_CLICK_TO_ACQUIRE));
+    m_info_list.SetItemText(IPV6_ROW, 1, CCommon::LoadText(IDS_DOUBLE_CLICK_TO_ACQUIRE));
 
     //显示列表中的信息
     LOGFONT lf{};
@@ -287,10 +233,6 @@ BOOL CNetworkInfoDlg::OnInitDialog()
     m_font_bold.CreateFontIndirect(&lf);
     ShowInfo();
     GetProgramElapsedTime();
-
-    //CCommon::GetInternetIp();
-    //if (theApp.m_cfg_data.m_show_internet_ip)
- //       m_pGetIPThread = AfxBeginThread(GetInternetIPThreadFunc, this);		//启动获取外网IP的线程
 
     //SetWindowPos(&wndNoTopMost, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);		//取消置顶
     m_info_list.GetToolTips()->SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
@@ -330,16 +272,6 @@ void CNetworkInfoDlg::OnNMRClickInfoList1(NMHDR* pNMHDR, LRESULT* pResult)
     pContextMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON, point1.x, point1.y, this); //在指定位置显示弹出菜单
 
     *pResult = 0;
-}
-
-
-void CNetworkInfoDlg::OnClose()
-{
-    // TODO: 在此添加消息处理程序代码和/或调用默认值
-    //对话框关闭时强制结束获取IP地址的线程
-    //if(theApp.m_cfg_data.m_show_internet_ip)
- //       TerminateThread(m_pGetIPThread->m_hThread, 0);
-    CBaseDialog::OnClose();
 }
 
 
@@ -419,11 +351,34 @@ void CNetworkInfoDlg::OnNMDblclkInfoList1(NMHDR* pNMHDR, LRESULT* pResult)
 {
     LPNMITEMACTIVATE pNMItemActivate = reinterpret_cast<LPNMITEMACTIVATE>(pNMHDR);
     // TODO: 在此添加控件通知处理程序代码
-    if (/*!theApp.m_cfg_data.m_show_internet_ip && */!m_ip_acquired && (pNMItemActivate->iItem == 14 || pNMItemActivate->iItem == 15))		//双击了IP地址一行时
+    //Fork: each double-click on an IP row looks the addresses up again (so a failed lookup can be retried), one lookup at a time
+    if (m_public_ip == nullptr && (pNMItemActivate->iItem == IPV4_ROW || pNMItemActivate->iItem == IPV6_ROW))
     {
-        m_info_list.SetItemText(14, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
-        m_info_list.SetItemText(15, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
-        m_pGetIPThread = AfxBeginThread(GetInternetIPThreadFunc, this);
+        m_info_list.SetItemText(IPV4_ROW, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
+        m_info_list.SetItemText(IPV6_ROW, 1, CCommon::LoadText(IDS_ACQUIRING, _T("...")));
+        m_public_ip = std::make_shared<PublicIp>();
+        std::thread([result = m_public_ip, hwnd = GetSafeHwnd()]()
+        {
+            result->ipv4 = CCommon::GetPublicIp(false);
+            result->ipv6 = CCommon::GetPublicIp(true);
+            ::PostMessage(hwnd, WM_PUBLIC_IP_ACQUIRED, 0, 0);     //fails harmlessly when the dialog is already closed
+        }).detach();
     }
     *pResult = 0;
+}
+
+
+LRESULT CNetworkInfoDlg::OnPublicIpAcquired(WPARAM wParam, LPARAM lParam)
+{
+    if (m_public_ip != nullptr)
+    {
+        auto show = [this](int row, const wstring& ip)
+        {
+            m_info_list.SetItemText(row, 1, ip.empty() ? CCommon::LoadText(IDS_GET_FAILED) : CString(ip.c_str()));
+        };
+        show(IPV4_ROW, m_public_ip->ipv4);
+        show(IPV6_ROW, m_public_ip->ipv6);
+        m_public_ip.reset();
+    }
+    return 0;
 }

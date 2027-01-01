@@ -18,7 +18,8 @@
   <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.Version)"
            UpgradeCode="$(var.UpgradeCode)" Scope="perMachine" Language="1033">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of $(var.ProductName) is already installed." />
+    <!-- AllowSameVersionUpgrades: a rebuilt MSI with the same version still replaces the installed one -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of $(var.ProductName) is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon.ico" SourceFile="$(var.IconFile)" />
@@ -41,6 +42,8 @@
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
       <Component>
         <File Id="MainExe" Source="$(var.BinDir)\TrafficMonitor.exe" KeyPath="yes" />
+        <!-- Files the replaced exe and DLL were renamed to while they were in use -->
+        <RemoveFile Id="RemoveOldFiles" Name="*.old" On="both" />
       </Component>
       <Files Include="$(var.BinDir)\*.dll" />
       <!-- Keeps config.ini and the traffic history in %APPDATA%\TrafficMonitor, so they survive updates and uninstall.

@@ -188,10 +188,7 @@ BOOL CPluginManagerDlg::OnInitDialog()
         m_list_ctrl.SetItemText(index, COL_STATUS, status);
     }
 
-    if (theApp.m_general_data.update_source == 1)   //更新源为Gitee，跳转到Gitee的链接
-        m_plugin_download_lnk.SetURL(UpstreamLinks::PLUGIN_DOWNLOAD_GITEE);
-    else //更新源为Github
-        m_plugin_download_lnk.SetURL(UpstreamLinks::PLUGIN_DOWNLOAD_GITHUB);
+    m_plugin_download_lnk.SetURL(UpstreamLinks::PLUGIN_DOWNLOAD);
     m_plugin_dev_guide_lnk.SetURL(UpstreamLinks::PLUGIN_DEV_GUIDE);
     m_open_plugin_dir_lnk.SetLinkIsURL(false);
 
