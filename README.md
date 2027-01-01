@@ -98,6 +98,8 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 | **Ready-made layout on a new install.** The taskbar starts with usage, temperatures and network speed, one color per item. Existing settings are never touched | Fork only |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP, with Cloudflare as fallback where ipify is unreachable | Fork only |
+| **Skin kept on a theme change.** With "auto-switch skin" on but no skin chosen for light or dark mode, switching the Windows theme no longer resets the skin to the default one | Open: [#2485](https://github.com/zhongyang219/TrafficMonitor/issues/2485) |
+| **Safer as administrator.** TrafficMonitor runs elevated, so the double-click action "open specified program" now starts the program without administrator rights, a settings folder that is a junction or link is not followed, and downloads over 1 MiB are refused | Fork only |
 
 ## Contributors
 

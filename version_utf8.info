@@ -4,11 +4,7 @@
 		<link_x64>https://github.com/massimomazzariol/TrafficMonitor/releases/download/V1.86.6/TrafficMonitor_V1.86.6_x64.msi</link_x64>
 	</GitHub>
 	<update_contents>
-		<contents_zh_cn>LibreHardwareMonitorLib 升级到 0.9.6（使用 PawnIO 代替 WinRing0，不再被 Windows Defender 报毒）。\n修正 Intel CPU 平均温度偏低的问题。\n修正 CPU 频率读取问题。\n新增内存温度显示。\n合并上游未合并 PR 的修复：网卡变化导致的崩溃、睡眠唤醒后网络监控恢复、历史流量记录丢失。\n新增 MSI 安装程序（安装到 Program Files）。公网 IP 查询在 ipify 不可用时改用 Cloudflare。\n1.86.4: 修正显示器、分辨率或缩放变化后任务栏窗口位置错误的问题。新安装默认在任务栏显示 CPU、GPU、内存、硬盘的使用率与温度以及网速。
-1.86.5: 修正 AMD 显卡驱动重置（例如游戏崩溃）后程序崩溃的问题。设置文件原子保存，不再因强制重启而丢失。修正关机被阻止、提示文本过长崩溃、大字体文本截断。
-1.86.6: AMD 显卡在驱动重置后自动恢复 PMLog 传感器（修复已合并到 LibreHardwareMonitor）。修正切换浅色/深色模式时皮肤被重置为默认皮肤的问题。安全与稳定性修复：双击打开指定程序时不再使用管理员权限，修正关闭网络信息对话框时的崩溃和资源泄漏。</contents_zh_cn>
-		<contents_en>LibreHardwareMonitorLib updated to 0.9.6 (PawnIO instead of WinRing0, no more Windows Defender alerts).\nFixed the average CPU temperature on Intel CPUs reading too low.\nFixed CPU frequency readings.\nAdded RAM temperature.\nMerged fixes from open upstream PRs: crash when network adapters change, network monitoring after sleep/resume, lost traffic history.\nNew MSI installer (installs to Program Files). Public IP lookup falls back to Cloudflare when ipify is unreachable.\n1.86.4: The taskbar window goes back to its place after a monitor, resolution or scaling change. New installs show CPU, GPU, memory and disk usage and temperatures plus network speed in the taskbar.
-1.86.5: Fixed a crash on AMD GPUs after a driver reset (for example when a game crashes). Settings are saved atomically, so a forced restart no longer loses them. Fixed blocked Windows shutdown, a crash with very long tooltips and text clipping with large fonts.
-1.86.6: AMD GPUs get their full sensor data back after a driver reset (the fix is now merged in LibreHardwareMonitor). Switching Windows between light and dark mode no longer resets the skin to the default one. Security and stability fixes: the double-click "open specified program" action no longer runs with administrator rights, fixed a crash when closing the Network info dialog and several resource leaks.</contents_en>
+		<contents_zh_cn>AMD 显卡在驱动重置后自动恢复全部传感器（修复已合并到 LibreHardwareMonitor）。\n切换浅色/深色模式时不再把皮肤重置为默认皮肤。\n双击"打开指定程序"时不再使用管理员权限。\n修正关闭网络信息对话框时的崩溃和多处资源泄漏。</contents_zh_cn>
+		<contents_en>AMD GPUs get all their sensors back after a driver reset (fix merged in LibreHardwareMonitor).\nSwitching Windows between light and dark mode no longer resets the skin.\nThe double-click action "open specified program" no longer runs with administrator rights.\nFixed a crash when closing the Network info dialog, and several resource leaks.</contents_en>
 	</update_contents>
 </root>
