@@ -2,7 +2,7 @@
 
 Upstream ([zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)) has many open pull requests that were never merged. This fork reviews them one by one. Each PR is compared with the fork's own code: when the fork already does it better, the fork keeps its version.
 
-Last review: 26 December 2026.
+Last review: 1 January 2027.
 
 ## Taken as is
 
@@ -24,6 +24,7 @@ Last review: 26 December 2026.
 | [#2472](https://github.com/zhongyang219/TrafficMonitor/pull/2472) | [ff66ccff](https://github.com/ff66ccff) | Crash when a tooltip is longer than the 1024 characters MFC accepts (this fork adds many lines to the tooltip) |
 | [#2471](https://github.com/zhongyang219/TrafficMonitor/pull/2471) | [ff66ccff](https://github.com/ff66ccff) | The taskbar window disappeared when a plugin item that no longer exists was still selected |
 | [#2473](https://github.com/zhongyang219/TrafficMonitor/pull/2473) | [ff66ccff](https://github.com/ff66ccff) | Text was cut off in the taskbar window with larger fonts. Nothing changes at the default size |
+| [#2483](https://github.com/zhongyang219/TrafficMonitor/pull/2483) | [kevin9327](https://github.com/kevin9327) | Broken link to the temperature FAQ in README_en-us.md (only that file: the fork has its own README.md) |
 
 ## Taken with changes
 
@@ -58,4 +59,6 @@ Last review: 26 December 2026.
 - **Network speed read per connection** ([#2467](https://github.com/zhongyang219/TrafficMonitor/pull/2467)): conflicts with the sleep/resume fix (#2441) and turns off the check that notices when the selected connection changes.
 - **Direct2D fixes** ([#2468](https://github.com/zhongyang219/TrafficMonitor/pull/2468), [#2469](https://github.com/zhongyang219/TrafficMonitor/pull/2469)): only for the Direct2D drawing mode, which this fork cannot test here.
 - **Dashed box without graphs** ([#2470](https://github.com/zhongyang219/TrafficMonitor/pull/2470)): small feature, no request for it in this fork yet.
+- **Network speed graph that scrolls on its own** ([#2478](https://github.com/zhongyang219/TrafficMonitor/pull/2478)): small feature, no request for it in this fork yet.
+- **Ukrainian translation and five completed translations** ([#2482](https://github.com/zhongyang219/TrafficMonitor/pull/2482)): 1,700 lines across the language files, where the fork added its own strings. Needs a manual merge.
 - **Network latency (ping)** (#2431): by default it pings a Chinese DNS server (223.5.5.5) every 15 seconds. It would need to be off by default with a neutral target.

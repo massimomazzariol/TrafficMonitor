@@ -6,7 +6,7 @@
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows">
   <a href="#how-to-install"><img alt="Driver: PawnIO" src="https://img.shields.io/badge/driver-PawnIO%20(signed)-success?style=for-the-badge&logo=windowsterminal&logoColor=white"></a>
   <img alt="WinRing0 removed" src="https://img.shields.io/badge/WinRing0-removed-critical?style=for-the-badge&logo=windowsdefender&logoColor=white">
-  <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PRs-18%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
+  <a href="./UPSTREAM_PRS.md"><img alt="Upstream fixes merged" src="https://img.shields.io/badge/upstream%20PRs-19%20merged-blueviolet?style=for-the-badge&logo=git&logoColor=white"></a>
   <a href="./LICENSE"><img alt="License: Anti 996" src="https://img.shields.io/badge/license-Anti%20996-blue?style=for-the-badge"></a>
   <img alt="Last commit" src="https://img.shields.io/github/last-commit/massimomazzariol/TrafficMonitor?style=for-the-badge&color=orange">
 </p>
@@ -94,7 +94,7 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 | **CPU frequency fixes.** Stale per-core values are cleared on every read, and the code no longer divides by zero when no clock sensor exists | Not reported |
 | **New: RAM temperature.** Shows the hottest DIMM, read from the SPD thermal sensor on DDR4/DDR5 modules | Not available |
 | **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
-| **No crash on AMD GPUs after a driver reset.** When a game crashes, the AMD driver can drop the memory block LibreHardwareMonitor reads the GPU sensors from, and reading it killed TrafficMonitor. The bundled library has the fix, which falls back to the other AMD sensor API | Fixed upstream: [LibreHardwareMonitor#2721](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues/2721), merged in [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722), not in a LibreHardwareMonitor release yet |
+| **No crash on AMD GPUs after a driver reset.** When a game crashes, the AMD driver can drop the memory block LibreHardwareMonitor reads the GPU sensors from, and reading it killed TrafficMonitor. The bundled library has the fix: it starts the sensor log again, and uses the other AMD sensor API until that works | Fixed upstream: [LibreHardwareMonitor#2721](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues/2721), merged in [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722), not in a LibreHardwareMonitor release yet |
 | **Ready-made layout on a new install.** The taskbar starts with usage, temperatures and network speed, one color per item. Existing settings are never touched | Fork only |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP, with Cloudflare as fallback where ipify is unreachable | Fork only |
@@ -117,6 +117,7 @@ This fork also ships fixes and features that people sent to upstream as pull req
   <a href="https://github.com/yongxin-ms" title="yongxin-ms"><img src="https://github.com/yongxin-ms.png?size=96" width="56" height="56" alt="yongxin-ms"></a>
   <a href="https://github.com/ff66ccff" title="ff66ccff"><img src="https://github.com/ff66ccff.png?size=96" width="56" height="56" alt="ff66ccff"></a>
   <a href="https://github.com/eric1932" title="eric1932"><img src="https://github.com/eric1932.png?size=96" width="56" height="56" alt="eric1932"></a>
+  <a href="https://github.com/kevin9327" title="kevin9327"><img src="https://github.com/kevin9327.png?size=96" width="56" height="56" alt="kevin9327"></a>
 </p>
 
 | Contributor | What they fixed or added |
@@ -134,6 +135,7 @@ This fork also ships fixes and features that people sent to upstream as pull req
 | [yongxin-ms](https://github.com/yongxin-ms) | Up/down labels follow "swap upload and download" ([#2412](https://github.com/zhongyang219/TrafficMonitor/pull/2412)) |
 | [ff66ccff](https://github.com/ff66ccff) | Settings saved atomically, tooltip length crash, removed plugins, text clipping with large fonts ([#2476](https://github.com/zhongyang219/TrafficMonitor/pull/2476), [#2472](https://github.com/zhongyang219/TrafficMonitor/pull/2472), [#2471](https://github.com/zhongyang219/TrafficMonitor/pull/2471), [#2473](https://github.com/zhongyang219/TrafficMonitor/pull/2473)) |
 | [eric1932](https://github.com/eric1932) | Windows shutdown no longer blocked ([#2464](https://github.com/zhongyang219/TrafficMonitor/pull/2464)) |
+| [kevin9327](https://github.com/kevin9327) | Broken link to the temperature FAQ ([#2483](https://github.com/zhongyang219/TrafficMonitor/pull/2483)) |
 
 Which pull requests went in, which did not, and why: [UPSTREAM_PRS.md](./UPSTREAM_PRS.md).
 

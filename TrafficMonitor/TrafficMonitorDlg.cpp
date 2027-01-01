@@ -2090,10 +2090,12 @@ void CTrafficMonitorDlg::OnTimer(UINT_PTR nIDEvent)
             }
 
             //根据深色/浅色模式自动切换皮肤
-            if (theApp.m_win_version.IsWindows10OrLater() && theApp.m_cfg_data.skin_auto_adapt)
+            //Fork: no skin chosen for this mode (the option was ticked but never set up) keeps the current skin,
+            //instead of FindSkinIndex("") returning 0 and resetting it to the default one (upstream #2485)
+            const wstring& mode_skin_name{ light_mode ? theApp.m_cfg_data.skin_name_light_mode : theApp.m_cfg_data.skin_name_dark_mode };
+            if (theApp.m_win_version.IsWindows10OrLater() && theApp.m_cfg_data.skin_auto_adapt && !mode_skin_name.empty())
             {
-                int skin_index = CSkinManager::Instance().FindSkinIndex(light_mode ? theApp.m_cfg_data.skin_name_light_mode : theApp.m_cfg_data.skin_name_dark_mode);
-                ApplySkin(skin_index);
+                ApplySkin(CSkinManager::Instance().FindSkinIndex(mode_skin_name));
             }
         }
 

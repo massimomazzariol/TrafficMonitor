@@ -181,11 +181,17 @@
         </member>
         <member name="M:LibreHardwareMonitor.Hardware.Gpu.AmdGpu.TryReadPMLogData(LibreHardwareMonitor.Interop.AtiAdlxx.ADLPMLogData@)">
             <summary>
-            Copies the PMLog data that the driver maps into this process at <c>pLoggingAddress</c>.
+            Copies the PMLog data that the driver maps into this process at <c>pLoggingAddress</c> (<see cref="F:LibreHardwareMonitor.Hardware.Gpu.AmdGpu._pmLogAddress" />).
             The driver can unmap it at any time, for example after a driver reset or when a game crashes.
             Reading it with <see cref="M:System.Runtime.InteropServices.Marshal.PtrToStructure``1(System.IntPtr)" /> then raises an access violation inside the runtime,
             which cannot be caught and terminates the process. ReadProcessMemory fails instead.
-            After a failed copy the PMLog path stays off and the Overdrive 8 data is used.
+            After a failed copy the block is never read again until a restart, because its memory can be reused.
+            </summary>
+        </member>
+        <member name="M:LibreHardwareMonitor.Hardware.Gpu.AmdGpu.RestartPMLog">
+            <summary>
+            Stops and starts PMLog again with the same sensors, so the driver maps a new block.
+            Called from <see cref="M:LibreHardwareMonitor.Hardware.Gpu.AmdGpu.Update" /> only, after the old block could not be read.
             </summary>
         </member>
         <member name="M:LibreHardwareMonitor.Hardware.Gpu.AmdGpu.GetAdlSensor(LibreHardwareMonitor.Interop.AtiAdlxx.ADLPMLogData,LibreHardwareMonitor.Interop.AtiAdlxx.ADLPMLogDataOutput,LibreHardwareMonitor.Interop.AtiAdlxx.ADLPMLogSensors,LibreHardwareMonitor.Hardware.Sensor,System.Single,System.Boolean)">
