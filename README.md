@@ -42,8 +42,6 @@ winget install massimomazzariol.TrafficMonitor
 
 One command installs TrafficMonitor in `C:\Program Files\TrafficMonitor`, plus what it needs: the signed **PawnIO** driver (for temperatures) and the Visual C++ runtime. Then go to [First start](#first-start).
 
-> The winget package is waiting for approval in the winget catalog. Until it is live, use the manual install below.
-
 ### Manual install (MSI or ZIP)
 
 Download from the [latest release](https://github.com/massimomazzariol/TrafficMonitor/releases/latest):
@@ -96,7 +94,7 @@ Windows 10/11 x64, [.NET Framework 4.7.2+](https://dotnet.microsoft.com/download
 | **CPU frequency fixes.** Stale per-core values are cleared on every read, and the code no longer divides by zero when no clock sensor exists | Not reported |
 | **New: RAM temperature.** Shows the hottest DIMM, read from the SPD thermal sensor on DDR4/DDR5 modules | Not available |
 | **Right GPU on multi-GPU PCs.** With an integrated and a dedicated GPU, the one with the most dedicated memory is shown by default (before: always the first one found, often the iGPU). You can also pick the GPU yourself in Options → General settings → *Select the GPU to be monitored* | Open: [#1980](https://github.com/zhongyang219/TrafficMonitor/issues/1980), [#1727](https://github.com/zhongyang219/TrafficMonitor/issues/1727) |
-| **No crash on AMD GPUs after a driver reset.** When a game crashes, the AMD driver can drop the memory block LibreHardwareMonitor reads the GPU sensors from, and reading it killed TrafficMonitor. The bundled library has the fix, which falls back to the other AMD sensor API | Sent upstream: [LibreHardwareMonitor#2721](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues/2721), fix in [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722) |
+| **No crash on AMD GPUs after a driver reset.** When a game crashes, the AMD driver can drop the memory block LibreHardwareMonitor reads the GPU sensors from, and reading it killed TrafficMonitor. The bundled library has the fix, which falls back to the other AMD sensor API | Fixed upstream: [LibreHardwareMonitor#2721](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues/2721), merged in [#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722), not in a LibreHardwareMonitor release yet |
 | **Ready-made layout on a new install.** The taskbar starts with usage, temperatures and network speed, one color per item. Existing settings are never touched | Fork only |
 | **Updates come from this fork.** The built-in update check reads this repository and only accepts downloads from its releases, so it never offers an upstream build that would undo these fixes | Fork only |
 | **Privacy: public IP lookup via ipify.** The "public IP" row in Network info used a third-party Chinese service that also geolocated you. It now asks [ipify](https://www.ipify.org), which returns only the IP, with Cloudflare as fallback where ipify is unreachable | Fork only |
@@ -165,7 +163,7 @@ MSBuild TrafficMonitor.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformT
 
 The output goes to `Bin\x64\Release\`.
 
-`OpenHardwareMonitorApi\LibreHardwareMonitorLib.dll` is LibreHardwareMonitorLib 0.9.6 with the AMD crash fix from [LibreHardwareMonitor#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722) applied, built for net472 x64. Once that fix is in an official release, the stock DLL replaces it.
+`OpenHardwareMonitorApi\LibreHardwareMonitorLib.dll` is LibreHardwareMonitorLib 0.9.6 with the AMD crash fix from [LibreHardwareMonitor#2722](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/pull/2722) applied, built for net472 x64. The fix is merged upstream; once it is in an official LibreHardwareMonitor release, the stock DLL replaces it.
 
 The MSI needs the [WiX Toolset](https://wixtoolset.org) (built with WiX 7). After the Release build, run `installer\build-msi.ps1`: it reads the version from `TrafficMonitor\stdafx.h` and writes `Bin\TrafficMonitor_V<version>_x64.msi`.
 
